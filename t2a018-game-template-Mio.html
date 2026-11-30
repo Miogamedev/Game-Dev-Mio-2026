@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html>
 <head>
@@ -61,10 +60,6 @@
             // Draw background image
             myContext.drawImage(myImage, 0, 0, 700, 450);
 
-            // Draw player
-            myContext.font = "40px Arial";
-            myContext.fillText("🚀", myX, myY);
-
             // Show score
             document.getElementById('myScore').innerHTML = myScore;
         }
@@ -99,7 +94,7 @@
                 myX += mySpeed;
             }
 
-            // Keep player inside canvas
+            // Keep player position inside canvas
             myX = Math.max(40, Math.min(660, myX));
             myY = Math.max(40, Math.min(440, myY));
 
@@ -116,4 +111,3 @@
 
 </body>
 </html>
-```
