@@ -1,1 +1,92 @@
 
+<!DOCTYPE html>
+<html>
+<head>
+    <title>t2a027-random-Mio.html</title>
+    <style>
+        body {
+            background: lightblue;
+            font-family: Arial;
+            text-align: center;
+        }
+        #game {
+            width: 950px;
+            height: 520px;
+            margin: auto;
+            position: relative;
+            background: #555;
+            overflow: hidden;
+        }
+        img {
+            position: absolute;
+            width: 100px;
+            height: 80px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>t2a027-random-Mio.html</h1>
+<p>Use D to move right and S to move down.</p>
+
+<div id="game">
+    <img id="myImg01" src="https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?w=250" style="left:20px; top:190px;">
+    <img id="myImg02" src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=250" style="left:400px; top:190px;">
+    <img id="myImg04" src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=250" style="left:800px; top:400px;">
+</div>
+
+<button onclick="myRestart()">Restart</button>
+
+<script>
+function myHitOther(a,b) {
+    let x = document.getElementById(a).getBoundingClientRect();
+    let y = document.getElementById(b).getBoundingClientRect();
+
+    return x.right > y.left && x.left < y.right &&
+           x.bottom > y.top && x.top < y.bottom;
+}
+
+document.onkeydown = function(e) {
+    if (e.key.toLowerCase() == 'd') {
+        myImg01.style.left = parseInt(myImg01.style.left) + 10 + 'px';
+    }
+
+    if (e.key.toLowerCase() == 's') {
+        myImg01.style.top = parseInt(myImg01.style.top) + 10 + 'px';
+    }
+
+    myCheckHit();
+};
+
+function myCheckHit() {
+    if (myHitOther('myImg01','myImg02')) {
+        myImg01.style.left = '20px';
+    }
+
+    if (myHitOther('myImg01','myImg04')) {
+        alert('You win!');
+        myRestart();
+    }
+}
+
+setInterval(function() {
+    myImg02.style.left = parseInt(myImg02.style.left) + Math.floor(Math.random()*21)-10 + 'px';
+    myImg02.style.top = parseInt(myImg02.style.top) + Math.floor(Math.random()*21)-10 + 'px';
+
+    if (parseInt(myImg02.style.left) < 0) myImg02.style.left = '0px';
+    if (parseInt(myImg02.style.left) > 840) myImg02.style.left = '840px';
+    if (parseInt(myImg02.style.top) < 0) myImg02.style.top = '0px';
+    if (parseInt(myImg02.style.top) > 440) myImg02.style.top = '440px';
+
+    myCheckHit();
+}, 200);
+
+function myRestart() {
+    myImg01.style.left = '20px';
+    myImg01.style.top = '190px';
+}
+</script>
+
+</body>
+</html>
+
