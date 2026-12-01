@@ -1,1 +1,88 @@
 
+<!DOCTYPE html>
+<html>
+<head>
+    <title>t2a029-flappy-Mio.html</title>
+
+    <style>
+        body {
+            background: lightblue;
+            font-family: Arial;
+            text-align: center;
+        }
+
+        #game {
+            background: skyblue;
+            width: 900px;
+            height: 500px;
+            margin: auto;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid black;
+        }
+
+        img {
+            position: absolute;
+        }
+    </style>
+</head>
+
+<body onload="myAuto()" onclick="myJump()">
+
+<h1>t2a029-flappy-Mio.html</h1>
+<p>Click anywhere in the game to jump!</p>
+
+<div id="game">
+
+    <img id="bird" src="https://images.unsplash.com/photo-1552728089-57bdde30beb3?w=150"
+    style="width:60px; height:50px; left:50px; top:200px;">
+
+    <div style="position:absolute; background:green; width:60px; height:200px; left:300px; top:0px;"></div>
+
+    <div style="position:absolute; background:green; width:60px; height:200px; left:500px; top:300px;"></div>
+
+    <div style="position:absolute; background:gold; width:50px; height:50px; left:800px; top:220px;"></div>
+
+</div>
+
+<br>
+<button onclick="myRestart()">Restart</button>
+
+<script>
+    let birdY = 200;
+    let speed = 0;
+    let gameOver = false;
+
+    function myJump() {
+        if (!gameOver) {
+            speed = -8;
+        }
+    }
+
+    function myAuto() {
+        setInterval(function() {
+            if (gameOver) return;
+
+            speed = speed + 0.5;
+            birdY = birdY + speed;
+
+            document.getElementById('bird').style.top = birdY + 'px';
+
+            if (birdY > 450 || birdY < 0) {
+                gameOver = true;
+                alert('Game Over!');
+            }
+        }, 50);
+    }
+
+    function myRestart() {
+        birdY = 200;
+        speed = 0;
+        gameOver = false;
+        document.getElementById('bird').style.top = '200px';
+    }
+</script>
+
+</body>
+</html>
+
