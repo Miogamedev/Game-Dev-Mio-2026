@@ -4,100 +4,117 @@
 <head>
     <title>t2a028-bounce-Mio.html</title>
     <style>
-        body {
-            background: lightblue;
-            font-family: Arial;
-            text-align: center;
-        }
-        #game {
-            width: 950px;
-            height: 520px;
-            margin: auto;
-            position: relative;
-            background: #555;
+        html, body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
             overflow: hidden;
+            font-family: Arial;
         }
+
+        #game {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+            background: #555;
+        }
+
         img {
             position: absolute;
             width: 100px;
             height: 80px;
+            object-fit: contain;
         }
+
+        #controls {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 5;
+        }
+
+        button { padding: 8px; }
     </style>
 </head>
 <body>
 
-<h1>t2a028-bounce-Mio.html</h1>
-<p>Press Auto Right or Auto Down.</p>
-
 <div id="game">
+    <div id="controls">
+        <button onclick="myAutoRight()">Auto Right</button>
+        <button onclick="myAutoDown()">Auto Down</button>
+        <button onclick="myStop()">Stop</button>
+        <button onclick="myRestart()">Restart</button>
+    </div>
+
     <img id="myImg01" src="https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?w=250" style="left:20px; top:190px;">
-    <img id="myImg02" src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=250" style="left:750px; top:390px;">
+    <img id="myImg02" src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=250" style="right:50px; bottom:50px;">
 </div>
 
-<button onclick="myAutoRight()">Auto Right</button>
-<button onclick="myAutoDown()">Auto Down</button>
-<button onclick="myStop()">Stop</button>
-<button onclick="myRestart()">Restart</button>
-
 <script>
-let myHorizontalSpeed = 5;
-let myVerticalSpeed = 5;
-let myTimer;
+    let myHorizontalSpeed = 5;
+    let myVerticalSpeed = 5;
+    let myTimer;
 
-function myHitOther(a,b) {
-    let x = document.getElementById(a).getBoundingClientRect();
-    let y = document.getElementById(b).getBoundingClientRect();
+    function myHitOther(a, b) {
+        let x = document.getElementById(a).getBoundingClientRect();
+        let y = document.getElementById(b).getBoundingClientRect();
 
-    return x.right > y.left && x.left < y.right &&
-           x.bottom > y.top && x.top < y.bottom;
-}
-
-function myAutoRight() {
-    myStop();
-
-    myTimer = setInterval(function() {
-        let x = parseInt(myImg01.style.left) + myHorizontalSpeed;
-
-        if (x > 840 || x < 0) myHorizontalSpeed = -myHorizontalSpeed;
-
-        myImg01.style.left = x + 'px';
-        myCheckHit();
-    }, 50);
-}
-
-function myAutoDown() {
-    myStop();
-
-    myTimer = setInterval(function() {
-        let y = parseInt(myImg01.style.top) + myVerticalSpeed;
-
-        if (y > 440 || y < 0) myVerticalSpeed = -myVerticalSpeed;
-
-        myImg01.style.top = y + 'px';
-        myCheckHit();
-    }, 50);
-}
-
-function myCheckHit() {
-    if (myHitOther('myImg01','myImg02')) {
-        alert('You win!');
-        myRestart();
+        return x.right > y.left && x.left < y.right &&
+               x.bottom > y.top && x.top < y.bottom;
     }
-}
 
-function myStop() {
-    clearInterval(myTimer);
-}
+    function myAutoRight() {
+        myStop();
 
-function myRestart() {
-    myStop();
-    myImg01.style.left = '20px';
-    myImg01.style.top = '190px';
-    myHorizontalSpeed = 5;
-    myVerticalSpeed = 5;
-}
+        myTimer = setInterval(function() {
+            let player = document.getElementById('myImg01');
+            let x = player.offsetLeft + myHorizontalSpeed;
+
+            if (x > innerWidth - 100 || x < 0) {
+                myHorizontalSpeed = -myHorizontalSpeed;
+            }
+
+            player.style.left = x + 'px';
+            myCheckHit();
+        }, 30);
+    }
+
+    function myAutoDown() {
+        myStop();
+
+        myTimer = setInterval(function() {
+            let player = document.getElementById('myImg01');
+            let y = player.offsetTop + myVerticalSpeed;
+
+            if (y > innerHeight - 80 || y < 0) {
+                myVerticalSpeed = -myVerticalSpeed;
+            }
+
+            player.style.top = y + 'px';
+            myCheckHit();
+        }, 30);
+    }
+
+    function myCheckHit() {
+        if (myHitOther('myImg01', 'myImg02')) {
+            alert('You win!');
+            myRestart();
+        }
+    }
+
+    function myStop() {
+        clearInterval(myTimer);
+    }
+
+    function myRestart() {
+        myStop();
+        document.getElementById('myImg01').style.left = '20px';
+        document.getElementById('myImg01').style.top = '190px';
+        myHorizontalSpeed = 5;
+        myVerticalSpeed = 5;
+    }
 </script>
 
 </body>
 </html>
-
