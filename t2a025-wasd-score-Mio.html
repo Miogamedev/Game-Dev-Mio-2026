@@ -1,1 +1,96 @@
 
+<!DOCTYPE html>
+<html>
+<head>
+    <title>t2a025-wasd-score-Mio.html</title>
+    <style>
+        body {
+            background: lightblue;
+            font-family: Arial;
+            text-align: center;
+        }
+        #game {
+            width: 950px;
+            height: 520px;
+            margin: auto;
+            position: relative;
+            background: #555;
+            overflow: hidden;
+        }
+        img {
+            position: absolute;
+            width: 100px;
+            height: 80px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>t2a025-wasd-score-Mio.html</h1>
+<p>Use D to move right and S to move down.</p>
+
+<input id="myText01" value="Score: 10" size="30" readonly>
+
+<div id="game">
+    <img id="myImg01" src="https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?w=250" style="left:20px; top:190px;">
+    <img id="myImg02" src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=250" style="left:350px; top:190px;">
+    <img id="myImg03" src="https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?w=250" style="left:550px; top:190px;">
+    <img id="myImg04" src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=250" style="left:800px; top:400px;">
+</div>
+
+<button onclick="myRestart()">Restart</button>
+
+<script>
+let myScore = 10;
+
+function myHitOther(a,b) {
+    let x = document.getElementById(a).getBoundingClientRect();
+    let y = document.getElementById(b).getBoundingClientRect();
+
+    return x.right > y.left && x.left < y.right &&
+           x.bottom > y.top && x.top < y.bottom;
+}
+
+function myMove() {
+    if (myHitOther('myImg01','myImg02') ||
+        myHitOther('myImg01','myImg03')) {
+        myImg01.style.left = '20px';
+        myScore--;
+    }
+
+    myText01.value = 'Score: ' + myScore;
+
+    if (myScore <= 0) {
+        alert('You lose!');
+        myRestart();
+    }
+
+    if (myHitOther('myImg01','myImg04')) {
+        alert('You win!');
+        myRestart();
+    }
+}
+
+document.onkeydown = function(e) {
+    if (e.key.toLowerCase() == 'd') {
+        myImg01.style.left = parseInt(myImg01.style.left) + 10 + 'px';
+    }
+
+    if (e.key.toLowerCase() == 's') {
+        myImg01.style.top = parseInt(myImg01.style.top) + 10 + 'px';
+    }
+
+    myMove();
+};
+
+function myRestart() {
+    myImg01.style.left = '20px';
+    myImg01.style.top = '190px';
+    myScore = 10;
+    myText01.value = 'Score: 10';
+}
+</script>
+
+</body>
+</html>
+
