@@ -1,1 +1,96 @@
 
+<!DOCTYPE html>
+<html>
+<head>
+    <title>t2a026-bullet-Mio.html</title>
+    <style>
+        body {
+            background: lightblue;
+            font-family: Arial;
+            text-align: center;
+        }
+        #game {
+            width: 950px;
+            height: 520px;
+            margin: auto;
+            position: relative;
+            background: #555;
+            overflow: hidden;
+        }
+        img {
+            position: absolute;
+            width: 100px;
+            height: 80px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>t2a026-bullet-Mio.html</h1>
+<p>Use D and S to move. Press Shoot to hit the target.</p>
+
+<input id="myText01" value="Score: 0" size="30" readonly>
+
+<div id="game">
+    <img id="myImg01" src="https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?w=250" style="left:20px; top:190px;">
+    <img id="myImg02" src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=250" style="left:650px; top:190px;">
+    <img id="myImg03" src="https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?w=250" style="left:500px; top:400px;">
+
+    <div id="myBullet" style="position:absolute; left:-30px; top:0; width:12px; height:12px; background:yellow; border-radius:50%;"></div>
+</div>
+
+<button onclick="myShoot()">Shoot</button>
+<button onclick="myRestart()">Restart</button>
+
+<script>
+let myScore = 0;
+let myBulletTimer;
+
+document.onkeydown = function(e) {
+    if (e.key.toLowerCase() == 'd') {
+        myImg01.style.left = parseInt(myImg01.style.left) + 10 + 'px';
+    }
+
+    if (e.key.toLowerCase() == 's') {
+        myImg01.style.top = parseInt(myImg01.style.top) + 10 + 'px';
+    }
+};
+
+function myShoot() {
+    myBullet.style.left = parseInt(myImg01.style.left) + 90 + 'px';
+    myBullet.style.top = parseInt(myImg01.style.top) + 35 + 'px';
+
+    clearInterval(myBulletTimer);
+
+    myBulletTimer = setInterval(function() {
+        myBullet.style.left = parseInt(myBullet.style.left) + 10 + 'px';
+
+        if (parseInt(myBullet.style.left) > 950) {
+            clearInterval(myBulletTimer);
+            myBullet.style.left = '-30px';
+        }
+
+        if (myBullet.getBoundingClientRect().right > myImg02.getBoundingClientRect().left &&
+            myBullet.getBoundingClientRect().left < myImg02.getBoundingClientRect().right &&
+            myBullet.getBoundingClientRect().bottom > myImg02.getBoundingClientRect().top &&
+            myBullet.getBoundingClientRect().top < myImg02.getBoundingClientRect().bottom) {
+
+            clearInterval(myBulletTimer);
+            myBullet.style.left = '-30px';
+            myScore++;
+            myText01.value = 'Score: ' + myScore;
+        }
+    }, 20);
+}
+
+function myRestart() {
+    clearInterval(myBulletTimer);
+    myBullet.style.left = '-30px';
+    myScore = 0;
+    myText01.value = 'Score: 0';
+}
+</script>
+
+</body>
+</html>
+
