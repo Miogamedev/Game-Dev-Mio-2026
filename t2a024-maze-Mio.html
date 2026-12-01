@@ -3,114 +3,110 @@
 <html>
 <head>
     <title>t2a024-maze-Mio.html</title>
-
     <style>
-        body {
-            background-color: lightblue;
-            font-family: Arial;
-            text-align: center;
-        }
-
-        #myGameArea {
-            position: relative;
-            width: 950px;
-            height: 520px;
-            margin: auto;
-            background: repeating-linear-gradient(45deg, #444, #444 20px, #555 20px, #555 40px);
-            border: 2px solid black;
+        html, body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
             overflow: hidden;
+            font-family: Arial;
         }
 
-        #myImg01, #myImg04, .wall {
+        #game {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+            background: repeating-linear-gradient(45deg, #333, #333 20px, #444 20px, #444 40px);
+        }
+
+        #player, #trophy {
             position: absolute;
+            font-size: 45px;
         }
 
-        #myImg01 { left: 50px; top: 190px; width: 100px; }
-        #myImg02 { left: 350px; top: 90px; width: 15px; height: 200px; }
-        #myImg03 { left: 500px; top: 400px; width: 200px; height: 15px; }
-        #myImg04 { left: 800px; top: 400px; width: 100px; }
+        .wall {
+            position: absolute;
+            background: #111;
+        }
 
-        .wall { background: black; }
+        #controls {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 5;
+        }
+
+        button { padding: 10px; }
     </style>
 </head>
-
 <body>
 
-    <h1>t2a024-maze-Mio.html</h1>
-    <h2>Maze Game</h2>
-
-    <p>Move right and down to reach the Lamborghini!</p>
-
-    <div id="myGameArea">
-
-        <img id="myImg01" src="https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?w=300" >
-
-        <div id="myImg02" class="wall"></div>
-        <div id="myImg03" class="wall"></div>
-
-        <img id="myImg04" src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=300">
-
+<div id="game">
+    <div id="controls">
+        <button onclick="move(0,-20)">Up</button>
+        <button onclick="move(-20,0)">Left</button>
+        <button onclick="move(20,0)">Right</button>
+        <button onclick="move(0,20)">Down</button>
+        <button onclick="restart()">Restart</button>
     </div>
 
-    <br>
+    <div id="player" style="left:20px; top:80px;">😀</div>
+    <div id="trophy" style="right:30px; bottom:30px;">🏆</div>
 
-    <button onclick="
-        clearInterval(myClock);
-        myClock = setInterval(function(){
-            myGlobalX -= 5;
-            myGameArea.style.backgroundPosition = myGlobalX + 'px 0px';
-        }, 100);
-    ">Auto Background Left</button>
+    <div class="wall" style="left:20%; top:100px; width:20px; height:65%;"></div>
+    <div class="wall" style="left:45%; top:0; width:20px; height:65%;"></div>
+    <div class="wall" style="left:70%; top:35%; width:20px; height:65%;"></div>
+</div>
 
-    <button onclick="
-        myImg01.style.left = parseInt(myImg01.style.left) + 10 + 'px';
-        myCheckHit();
-    ">Right</button>
+<script>
+    function move(x, y) {
+        let player = document.getElementById('player');
+        let oldX = player.offsetLeft;
+        let oldY = player.offsetTop;
 
-    <button onclick="
-        myImg01.style.top = parseInt(myImg01.style.top) + 10 + 'px';
-        myCheckHit();
-    ">Down</button>
+        player.style.left = oldX + x + 'px';
+        player.style.top = oldY + y + 'px';
 
-    <button onclick="myRestart()">Restart</button>
-
-    <script>
-        let myGlobalX = 0;
-        let myClock;
-
-        function myHitOther(a, b) {
-            let x1 = parseInt(a.style.left), y1 = parseInt(a.style.top);
-            let x2 = b.offsetLeft, y2 = b.offsetTop;
-
-            return x1 + a.offsetWidth >= x2 &&
-                   y1 + a.offsetHeight >= y2 &&
-                   x1 <= x2 + b.offsetWidth &&
-                   y1 <= y2 + b.offsetHeight;
+        if (player.getBoundingClientRect().right > window.innerWidth ||
+            player.getBoundingClientRect().left < 0 ||
+            player.getBoundingClientRect().bottom > window.innerHeight ||
+            player.getBoundingClientRect().top < 0) {
+            player.style.left = oldX + 'px';
+            player.style.top = oldY + 'px';
         }
 
-        function myCheckHit() {
-            if (myHitOther(myImg01, myImg02) || myHitOther(myImg01, myImg03)) {
-                alert("You hit a wall!");
-                myRestart();
+        document.querySelectorAll('.wall').forEach(function(wall) {
+            if (player.getBoundingClientRect().right > wall.getBoundingClientRect().left &&
+                player.getBoundingClientRect().left < wall.getBoundingClientRect().right &&
+                player.getBoundingClientRect().bottom > wall.getBoundingClientRect().top &&
+                player.getBoundingClientRect().top < wall.getBoundingClientRect().bottom) {
+                player.style.left = oldX + 'px';
+                player.style.top = oldY + 'px';
             }
+        });
 
-            if (myHitOther(myImg01, myImg04)) {
-                alert("You Win!");
-                myRestart();
-            }
-
-            if (parseInt(myImg01.style.left) > 880) myImg01.style.left = "880px";
-            if (parseInt(myImg01.style.top) > 460) myImg01.style.top = "460px";
+        if (player.getBoundingClientRect().right > document.getElementById('trophy').getBoundingClientRect().left &&
+            player.getBoundingClientRect().left < document.getElementById('trophy').getBoundingClientRect().right &&
+            player.getBoundingClientRect().bottom > document.getElementById('trophy').getBoundingClientRect().top &&
+            player.getBoundingClientRect().top < document.getElementById('trophy').getBoundingClientRect().bottom) {
+            alert('You win!');
+            restart();
         }
+    }
 
-        function myRestart() {
-            clearInterval(myClock);
-            myImg01.style.left = "50px";
-            myImg01.style.top = "190px";
-            myGlobalX = 0;
-            myGameArea.style.backgroundPosition = "0px 0px";
-        }
-    </script>
+    document.onkeydown = function(e) {
+        if (e.key == 'ArrowUp') move(0, -20);
+        if (e.key == 'ArrowDown') move(0, 20);
+        if (e.key == 'ArrowLeft') move(-20, 0);
+        if (e.key == 'ArrowRight') move(20, 0);
+    };
+
+    function restart() {
+        document.getElementById('player').style.left = '20px';
+        document.getElementById('player').style.top = '80px';
+    }
+</script>
 
 </body>
 </html>
