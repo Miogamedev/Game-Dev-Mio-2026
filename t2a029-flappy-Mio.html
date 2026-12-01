@@ -3,55 +3,65 @@
 <html>
 <head>
     <title>t2a029-flappy-Mio.html</title>
-
     <style>
-        body {
-            background: lightblue;
+        html, body {
+            margin: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
             font-family: Arial;
-            text-align: center;
         }
 
         #game {
-            background: skyblue;
-            width: 900px;
-            height: 500px;
-            margin: auto;
+            width: 100vw;
+            height: 100vh;
             position: relative;
             overflow: hidden;
-            border: 2px solid black;
+            background: skyblue;
         }
 
-        img {
+        #bird {
             position: absolute;
+            left: 80px;
+            top: 200px;
+            font-size: 45px;
+        }
+
+        .pipe {
+            position: absolute;
+            width: 65px;
+            background: green;
+        }
+
+        #controls {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 5;
         }
     </style>
 </head>
+<body>
 
-<body onload="myAuto()" onclick="myJump()">
+<div id="game" onclick="myJump()">
+    <div id="controls">
+        <button onclick="myRestart(); event.stopPropagation();">Restart</button>
+        <span>Click the game to jump!</span>
+    </div>
 
-<h1>t2a029-flappy-Mio.html</h1>
-<p>Click anywhere in the game to jump!</p>
+    <div id="bird">🐦</div>
 
-<div id="game">
+    <div id="pipe1" class="pipe" style="left:35%; top:0; height:35%;"></div>
+    <div id="pipe2" class="pipe" style="left:35%; bottom:0; height:35%;"></div>
 
-    <img id="bird" src="https://images.unsplash.com/photo-1552728089-57bdde30beb3?w=150"
-    style="width:60px; height:50px; left:50px; top:200px;">
-
-    <div style="position:absolute; background:green; width:60px; height:200px; left:300px; top:0px;"></div>
-
-    <div style="position:absolute; background:green; width:60px; height:200px; left:500px; top:300px;"></div>
-
-    <div style="position:absolute; background:gold; width:50px; height:50px; left:800px; top:220px;"></div>
-
+    <div id="finish" style="position:absolute; right:30px; top:45%; font-size:40px;">🏆</div>
 </div>
-
-<br>
-<button onclick="myRestart()">Restart</button>
 
 <script>
     let birdY = 200;
     let speed = 0;
     let gameOver = false;
+    let myTimer;
 
     function myJump() {
         if (!gameOver) {
@@ -59,8 +69,18 @@
         }
     }
 
+    function myHit(a, b) {
+        let x = document.getElementById(a).getBoundingClientRect();
+        let y = document.getElementById(b).getBoundingClientRect();
+
+        return x.right > y.left && x.left < y.right &&
+               x.bottom > y.top && x.top < y.bottom;
+    }
+
     function myAuto() {
-        setInterval(function() {
+        clearInterval(myTimer);
+
+        myTimer = setInterval(function() {
             if (gameOver) return;
 
             speed = speed + 0.5;
@@ -68,21 +88,28 @@
 
             document.getElementById('bird').style.top = birdY + 'px';
 
-            if (birdY > 450 || birdY < 0) {
+            if (birdY < 0 || birdY > innerHeight - 50 ||
+                myHit('bird', 'pipe1') || myHit('bird', 'pipe2')) {
                 gameOver = true;
                 alert('Game Over!');
             }
-        }, 50);
+
+            if (myHit('bird', 'finish')) {
+                gameOver = true;
+                alert('You win!');
+            }
+        }, 30);
     }
 
     function myRestart() {
         birdY = 200;
         speed = 0;
         gameOver = false;
-        document.getElementById('bird').style.top = '200px';
+        document.getElementById('bird').style.top = birdY + 'px';
     }
+
+    myAuto();
 </script>
 
 </body>
 </html>
-
