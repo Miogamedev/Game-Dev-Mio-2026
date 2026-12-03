@@ -14,8 +14,8 @@
             padding: 0;
             overflow: hidden;
             background: black;
-            font-family: Arial;
             color: white;
+            font-family: Arial;
         }
 
         canvas {
@@ -24,24 +24,21 @@
             left: 0;
             width: 100vw;
             height: 100vh;
-            display: block;
         }
 
         .hud {
             position: fixed;
-            top: 12px;
-            left: 0;
+            top: 10px;
             width: 100%;
             text-align: center;
             z-index: 2;
             pointer-events: none;
-            text-shadow: 0 0 10px blue;
         }
 
         h1 {
             color: yellow;
             margin: 5px;
-            font-size: 30px;
+            text-shadow: 0 0 12px yellow;
         }
 
         .info {
@@ -52,40 +49,38 @@
         button {
             background: yellow;
             color: black;
-            padding: 10px 22px;
+            padding: 12px 25px;
             border: none;
             border-radius: 8px;
             font-weight: bold;
             cursor: pointer;
-            pointer-events: auto;
         }
 
         .controls {
             position: fixed;
             bottom: 15px;
-            left: 0;
             width: 100%;
             text-align: center;
-            z-index: 2;
+            z-index: 3;
         }
     </style>
 </head>
 
 <body>
 
-    <canvas id="game"></canvas>
+<canvas id="game"></canvas>
 
-    <div class="hud">
-        <h1>🟡 PAC-MAN</h1>
-        <div class="info">
-            Score: <span id="score">0</span>
-            &nbsp; Lives: <span id="lives">3</span>
-        </div>
+<div class="hud">
+    <h1>🟡 PAC-MAN</h1>
+    <div class="info">
+        Score: <span id="score">0</span>
+        &nbsp; Lives: <span id="lives">3</span>
     </div>
+</div>
 
-    <div class="controls">
-        <button onclick="restart()">RESTART</button>
-    </div>
+<div class="controls">
+    <button onclick="restart()">RESTART</button>
+</div>
 
 <script>
 const canvas = document.getElementById("game");
@@ -107,8 +102,8 @@ const originalMap = [
 "##############"
 ];
 
-let map, player, ghosts, score, lives;
-let gameOver, won;
+let map, player, ghosts;
+let score, lives, gameOver, won;
 let tile, offsetX, offsetY;
 
 let direction = {x: 0, y: 0};
@@ -128,8 +123,6 @@ function resize() {
 
     draw();
 }
-
-window.addEventListener("resize", resize);
 
 function restart() {
     map = originalMap.map(row => row.split(""));
@@ -160,7 +153,8 @@ function updateText() {
 }
 
 function wall(x, y) {
-    return !map[y] || map[y][x] === "#" ||
+    return !map[y] ||
+           map[y][x] === "#" ||
            map[y][x] === undefined;
 }
 
@@ -245,7 +239,7 @@ function checkWin() {
 }
 
 function draw() {
-    if (!tile) return;
+    if (!map || !player || !tile) return;
 
     ctx.fillStyle = "black";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -301,7 +295,13 @@ function draw() {
 
         ctx.fillStyle = ghost.color;
         ctx.beginPath();
-        ctx.arc(x + tile / 2, y + tile / 2, tile * 0.4, Math.PI, 0);
+        ctx.arc(
+            x + tile / 2,
+            y + tile / 2,
+            tile * 0.4,
+            Math.PI,
+            0
+        );
         ctx.lineTo(x + tile * 0.9, y + tile * 0.9);
         ctx.lineTo(x + tile * 0.1, y + tile * 0.9);
         ctx.fill();
@@ -320,18 +320,11 @@ function draw() {
         ctx.fillStyle = won ? "lime" : "red";
         ctx.font = "bold 45px Arial";
         ctx.textAlign = "center";
+
         ctx.fillText(
             won ? "YOU WIN!" : "GAME OVER",
             canvas.width / 2,
             canvas.height / 2
-        );
-
-        ctx.fillStyle = "white";
-        ctx.font = "20px Arial";
-        ctx.fillText(
-            "Press RESTART to play again",
-            canvas.width / 2,
-            canvas.height / 2 + 45
         );
     }
 }
@@ -365,8 +358,10 @@ function gameLoop() {
     draw();
 }
 
-resize();
+// Start the game in the correct order
 restart();
+resize();
+
 setInterval(gameLoop, 180);
 
 </script>
