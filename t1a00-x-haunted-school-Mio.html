@@ -3,6 +3,7 @@
 <html>
 <head>
 <title>t1a00-x-haunted-school-Mio.html</title>
+
 <style>
 body {
     background: #080812;
@@ -10,10 +11,12 @@ body {
     font-family: Arial;
     text-align: center;
 }
+
 h1 {
     color: #ff3333;
     text-shadow: 0 0 15px red;
 }
+
 canvas {
     width: 95%;
     max-width: 800px;
@@ -21,6 +24,7 @@ canvas {
     border-radius: 10px;
     background: black;
 }
+
 button {
     padding: 12px 25px;
     background: #ff3333;
@@ -30,7 +34,10 @@ button {
     cursor: pointer;
     font-weight: bold;
 }
-#message { color: #ffff66; }
+
+#message {
+    color: #ffff66;
+}
 </style>
 </head>
 
@@ -38,9 +45,7 @@ button {
 
 <h1>👻 MIO: THE HAUNTED SCHOOL</h1>
 
-<h3>
-🔑 Keys: <span id="keys">0</span>/3
-</h3>
+<h3>🔑 Keys: <span id="keys">0</span>/3</h3>
 
 <canvas id="game" width="800" height="520"></canvas>
 
@@ -73,7 +78,8 @@ const map = [
 
 const tile = 40;
 
-let player, ghost, keys, playing = false;
+let player, ghost, keys;
+let playing = false;
 let lastMove = 0;
 let lastGhostMove = 0;
 let won = false;
@@ -82,6 +88,7 @@ function startGame() {
     player = {x:1, y:1};
     ghost = {x:18, y:1};
     keys = [[1,11],[6,11],[14,11]];
+
     playing = true;
     won = false;
     lastMove = 0;
@@ -110,22 +117,26 @@ function movePlayer(dx,dy) {
     }
 
     // Collect keys
+    let oldLength = keys.length;
+
     keys = keys.filter(key => {
-        if (key[0] === player.x && key[1] === player.y) {
-            document.getElementById("keys").textContent =
-                3 - keys.length + 1;
-            document.getElementById("message").textContent =
-                "🔑 You found a key!";
-            return false;
-        }
-        return true;
+        return !(key[0] === player.x && key[1] === player.y);
     });
+
+    if (keys.length < oldLength) {
+        document.getElementById("keys").textContent =
+            3 - keys.length;
+
+        document.getElementById("message").textContent =
+            "🔑 You found a key!";
+    }
 
     // Exit door
     if (player.x === 18 && player.y === 11) {
         if (keys.length === 0) {
             won = true;
             playing = false;
+
             document.getElementById("message").textContent =
                 "🏆 YOU ESCAPED THE HAUNTED SCHOOL!";
         } else {
@@ -155,7 +166,8 @@ function moveGhost() {
         if (x === player.x && y === player.y) break;
 
         for (let [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
-            let nx = x+dx, ny = y+dy;
+            let nx = x+dx;
+            let ny = y+dy;
             let id = nx+","+ny;
 
             if (!wall(nx,ny) && !visited[id]) {
@@ -191,6 +203,7 @@ function moveGhost() {
 
 function loseGame() {
     playing = false;
+
     document.getElementById("message").textContent =
         "👻 THE SHADOW CAUGHT YOU! Press Restart to try again.";
 }
@@ -199,9 +212,9 @@ function draw() {
     ctx.clearRect(0,0,800,520);
 
     // Draw maze
-    for (let y=0;y<13;y++) {
-        for (let x=0;x<20;x++) {
-            ctx.fillStyle = wall(x,y) ? "#292938" : "#55505a";
+    for (let y=0; y<13; y++) {
+        for (let x=0; x<20; x++) {
+            ctx.fillStyle = wall(x,y) ? "#292938" : "#777080";
             ctx.fillRect(x*tile,y*tile,tile,tile);
 
             if (wall(x,y)) {
@@ -221,6 +234,7 @@ function draw() {
     // Exit door
     ctx.fillStyle = keys.length === 0 ? "#00ff66" : "#990000";
     ctx.fillRect(18*tile+5,11*tile+5,30,30);
+
     ctx.fillStyle = "white";
     ctx.font = "20px Arial";
     ctx.fillText("🚪",18*tile+5,11*tile+29);
@@ -229,57 +243,70 @@ function draw() {
     ctx.fillStyle = "#ff2222";
     ctx.shadowColor = "red";
     ctx.shadowBlur = 18;
+
     ctx.beginPath();
     ctx.arc(ghost.x*tile+20,ghost.y*tile+20,14,0,Math.PI*2);
     ctx.fill();
+
     ctx.shadowBlur = 0;
 
     // Player
     ctx.fillStyle = "#00ffff";
+
     ctx.beginPath();
     ctx.arc(player.x*tile+20,player.y*tile+20,13,0,Math.PI*2);
     ctx.fill();
 
-    // Flashlight darkness effect
-    ctx.fillStyle = "rgba(0,0,0,0.94)";
+    // Improved flashlight darkness effect
+    ctx.fillStyle = "rgba(0,0,0,0.97)";
     ctx.fillRect(0,0,800,520);
 
     let light = ctx.createRadialGradient(
-        player.x*tile+20,player.y*tile+20,25,
-        player.x*tile+20,player.y*tile+20,150
+        player.x*tile+20, player.y*tile+20, 15,
+        player.x*tile+20, player.y*tile+20, 125
     );
 
-    light.addColorStop(0,"rgba(0,0,0,0)");
-    light.addColorStop(1,"rgba(0,0,0,1)");
+    light.addColorStop(0, "rgba(0,0,0,1)");
+    light.addColorStop(0.65, "rgba(0,0,0,0.8)");
+    light.addColorStop(1, "rgba(0,0,0,0)");
 
     ctx.globalCompositeOperation = "destination-out";
     ctx.fillStyle = light;
     ctx.fillRect(0,0,800,520);
     ctx.globalCompositeOperation = "source-over";
 
+    // Game over screen
     if (!playing) {
         ctx.fillStyle = "rgba(0,0,0,0.7)";
         ctx.fillRect(0,0,800,520);
+
         ctx.fillStyle = "white";
         ctx.font = "bold 28px Arial";
         ctx.textAlign = "center";
-        ctx.fillText(won ? "YOU ESCAPED!" : "GAME OVER",400,260);
+
+        ctx.fillText(
+            won ? "YOU ESCAPED!" : "GAME OVER",
+            400,260
+        );
+
         ctx.textAlign = "left";
     }
 }
 
+// Keyboard controls
 document.addEventListener("keydown",e => {
     let directions = {
-        ArrowUp:[0,-1], w:[0,-1],
-        ArrowDown:[0,1], s:[0,1],
-        ArrowLeft:[-1,0], a:[-1,0],
-        ArrowRight:[1,0], d:[1,0]
+        ArrowUp:[0,-1], w:[0,-1], W:[0,-1],
+        ArrowDown:[0,1], s:[0,1], S:[0,1],
+        ArrowLeft:[-1,0], a:[-1,0], A:[-1,0],
+        ArrowRight:[1,0], d:[1,0], D:[1,0]
     };
 
     let direction = directions[e.key];
 
     if (direction && playing) {
         e.preventDefault();
+
         let now = Date.now();
 
         if (now-lastMove > 130) {
@@ -290,6 +317,7 @@ document.addEventListener("keydown",e => {
     }
 });
 
+// Game loop
 function loop() {
     if (playing && keys.length < 3 &&
         Date.now()-lastGhostMove > 550) {
@@ -298,13 +326,14 @@ function loop() {
     }
 
     if (playing) draw();
+
     requestAnimationFrame(loop);
 }
 
 startGame();
 loop();
+
 </script>
 
 </body>
 </html>
-
