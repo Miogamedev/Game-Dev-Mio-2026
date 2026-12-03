@@ -2,61 +2,94 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Mio Pac-Man</title>
+    <title>Mio Fullscreen Pac-Man</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            background: #05051c;
-            color: white;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: black;
             font-family: Arial;
+            color: white;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: block;
+        }
+
+        .hud {
+            position: fixed;
+            top: 12px;
+            left: 0;
+            width: 100%;
             text-align: center;
+            z-index: 2;
+            pointer-events: none;
+            text-shadow: 0 0 10px blue;
         }
 
         h1 {
             color: yellow;
-            text-shadow: 0 0 15px yellow;
+            margin: 5px;
+            font-size: 30px;
         }
 
-        canvas {
-            background: black;
-            border: 3px solid blue;
-            max-width: 95%;
+        .info {
+            font-size: 20px;
+            margin: 8px;
         }
 
         button {
             background: yellow;
             color: black;
-            padding: 12px 25px;
+            padding: 10px 22px;
             border: none;
             border-radius: 8px;
             font-weight: bold;
             cursor: pointer;
-            margin: 12px;
+            pointer-events: auto;
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 15px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            z-index: 2;
         }
     </style>
 </head>
 
 <body>
 
-    <h1>🟡 PAC-MAN</h1>
+    <canvas id="game"></canvas>
 
-    <h3>
-        Score: <span id="score">0</span>
-        &nbsp; Lives: <span id="lives">3</span>
-    </h3>
+    <div class="hud">
+        <h1>🟡 PAC-MAN</h1>
+        <div class="info">
+            Score: <span id="score">0</span>
+            &nbsp; Lives: <span id="lives">3</span>
+        </div>
+    </div>
 
-    <canvas id="game" width="420" height="420"></canvas>
-
-    <br>
-    <button onclick="restart()">RESTART</button>
-
-    <p>Use the arrow keys to move Pac-Man!</p>
+    <div class="controls">
+        <button onclick="restart()">RESTART</button>
+    </div>
 
 <script>
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
-
-const tile = 30;
 
 const originalMap = [
 "##############",
@@ -71,28 +104,49 @@ const originalMap = [
 "#............#",
 "##############",
 "#............#",
-"##############",
-""
+"##############"
 ];
 
-let map, player, ghosts, score, lives, gameOver, won;
+let map, player, ghosts, score, lives;
+let gameOver, won;
+let tile, offsetX, offsetY;
+
 let direction = {x: 0, y: 0};
 let nextDirection = {x: 0, y: 0};
 
+function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    tile = Math.min(
+        canvas.width / 14,
+        canvas.height / 13
+    );
+
+    offsetX = (canvas.width - tile * 14) / 2;
+    offsetY = (canvas.height - tile * 13) / 2;
+
+    draw();
+}
+
+window.addEventListener("resize", resize);
+
 function restart() {
-    map = originalMap.filter(row => row.length).map(row => row.split(""));
+    map = originalMap.map(row => row.split(""));
 
     player = {x: 1, y: 1};
+
     ghosts = [
-        {x: 12, y: 1, color: "red", move: 0},
-        {x: 12, y: 9, color: "pink", move: 0},
-        {x: 1, y: 9, color: "cyan", move: 0}
+        {x: 12, y: 1, color: "red"},
+        {x: 12, y: 9, color: "pink"},
+        {x: 1, y: 9, color: "cyan"}
     ];
 
     score = 0;
     lives = 3;
     gameOver = false;
     won = false;
+
     direction = {x: 0, y: 0};
     nextDirection = {x: 0, y: 0};
 
@@ -106,7 +160,8 @@ function updateText() {
 }
 
 function wall(x, y) {
-    return !map[y] || map[y][x] === "#" || map[y][x] === undefined;
+    return !map[y] || map[y][x] === "#" ||
+           map[y][x] === undefined;
 }
 
 function movePlayer() {
@@ -144,8 +199,10 @@ function moveGhosts() {
         choices.sort((a, b) => {
             let da = Math.abs(ghost.x + a.x - player.x) +
                      Math.abs(ghost.y + a.y - player.y);
+
             let db = Math.abs(ghost.x + b.x - player.x) +
                      Math.abs(ghost.y + b.y - player.y);
+
             return da - db;
         });
 
@@ -160,7 +217,7 @@ function moveGhosts() {
 }
 
 function checkCollision() {
-    ghosts.forEach(ghost => {
+    for (let ghost of ghosts) {
         if (ghost.x === player.x && ghost.y === player.y) {
             lives--;
             updateText();
@@ -172,8 +229,10 @@ function checkCollision() {
                 direction = {x: 0, y: 0};
                 nextDirection = {x: 0, y: 0};
             }
+
+            break;
         }
-    });
+    }
 }
 
 function checkWin() {
@@ -186,24 +245,34 @@ function checkWin() {
 }
 
 function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (!tile) return;
+
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     for (let y = 0; y < map.length; y++) {
         for (let x = 0; x < map[y].length; x++) {
-            let px = x * tile;
-            let py = y * tile;
+            let px = offsetX + x * tile;
+            let py = offsetY + y * tile;
 
             if (map[y][x] === "#") {
                 ctx.fillStyle = "#1717cc";
                 ctx.fillRect(px, py, tile, tile);
-                ctx.strokeStyle = "#4444ff";
+
+                ctx.strokeStyle = "#5555ff";
                 ctx.strokeRect(px, py, tile, tile);
             }
 
             if (map[y][x] === ".") {
                 ctx.fillStyle = "white";
                 ctx.beginPath();
-                ctx.arc(px + 15, py + 15, 3, 0, Math.PI * 2);
+                ctx.arc(
+                    px + tile / 2,
+                    py + tile / 2,
+                    Math.max(2, tile * 0.09),
+                    0,
+                    Math.PI * 2
+                );
                 ctx.fill();
             }
         }
@@ -213,27 +282,35 @@ function draw() {
     ctx.fillStyle = "yellow";
     ctx.beginPath();
     ctx.arc(
-        player.x * tile + 15,
-        player.y * tile + 15,
-        12,
+        offsetX + player.x * tile + tile / 2,
+        offsetY + player.y * tile + tile / 2,
+        tile * 0.4,
         0.25 * Math.PI,
         1.75 * Math.PI
     );
-    ctx.lineTo(player.x * tile + 15, player.y * tile + 15);
+    ctx.lineTo(
+        offsetX + player.x * tile + tile / 2,
+        offsetY + player.y * tile + tile / 2
+    );
     ctx.fill();
 
     // Ghosts
     ghosts.forEach(ghost => {
+        let x = offsetX + ghost.x * tile;
+        let y = offsetY + ghost.y * tile;
+
         ctx.fillStyle = ghost.color;
         ctx.beginPath();
-        ctx.arc(ghost.x * tile + 15, ghost.y * tile + 15, 12, Math.PI, 0);
-        ctx.lineTo(ghost.x * tile + 27, ghost.y * tile + 27);
-        ctx.lineTo(ghost.x * tile + 3, ghost.y * tile + 27);
+        ctx.arc(x + tile / 2, y + tile / 2, tile * 0.4, Math.PI, 0);
+        ctx.lineTo(x + tile * 0.9, y + tile * 0.9);
+        ctx.lineTo(x + tile * 0.1, y + tile * 0.9);
         ctx.fill();
 
         ctx.fillStyle = "white";
-        ctx.fillRect(ghost.x * tile + 8, ghost.y * tile + 10, 5, 6);
-        ctx.fillRect(ghost.x * tile + 18, ghost.y * tile + 10, 5, 6);
+        ctx.beginPath();
+        ctx.arc(x + tile * 0.35, y + tile * 0.4, tile * 0.1, 0, Math.PI * 2);
+        ctx.arc(x + tile * 0.65, y + tile * 0.4, tile * 0.1, 0, Math.PI * 2);
+        ctx.fill();
     });
 
     if (gameOver) {
@@ -241,13 +318,21 @@ function draw() {
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         ctx.fillStyle = won ? "lime" : "red";
-        ctx.font = "bold 32px Arial";
+        ctx.font = "bold 45px Arial";
         ctx.textAlign = "center";
-        ctx.fillText(won ? "YOU WIN!" : "GAME OVER", 210, 200);
+        ctx.fillText(
+            won ? "YOU WIN!" : "GAME OVER",
+            canvas.width / 2,
+            canvas.height / 2
+        );
 
         ctx.fillStyle = "white";
-        ctx.font = "18px Arial";
-        ctx.fillText("Press RESTART to play again", 210, 240);
+        ctx.font = "20px Arial";
+        ctx.fillText(
+            "Press RESTART to play again",
+            canvas.width / 2,
+            canvas.height / 2 + 45
+        );
     }
 }
 
@@ -280,6 +365,7 @@ function gameLoop() {
     draw();
 }
 
+resize();
 restart();
 setInterval(gameLoop, 180);
 
@@ -287,4 +373,3 @@ setInterval(gameLoop, 180);
 
 </body>
 </html>
-
