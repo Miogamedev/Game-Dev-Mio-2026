@@ -1,1 +1,290 @@
 
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mio Pac-Man</title>
+
+    <style>
+        body {
+            background: #05051c;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+        }
+
+        h1 {
+            color: yellow;
+            text-shadow: 0 0 15px yellow;
+        }
+
+        canvas {
+            background: black;
+            border: 3px solid blue;
+            max-width: 95%;
+        }
+
+        button {
+            background: yellow;
+            color: black;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🟡 PAC-MAN</h1>
+
+    <h3>
+        Score: <span id="score">0</span>
+        &nbsp; Lives: <span id="lives">3</span>
+    </h3>
+
+    <canvas id="game" width="420" height="420"></canvas>
+
+    <br>
+    <button onclick="restart()">RESTART</button>
+
+    <p>Use the arrow keys to move Pac-Man!</p>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const tile = 30;
+
+const originalMap = [
+"##############",
+"#............#",
+"#.##.##.##.#.#",
+"#............#",
+"#.##.#.##.#..#",
+"#....#..#....#",
+"####.#..#.####",
+"#............#",
+"#.##.##.##.#.#",
+"#............#",
+"##############",
+"#............#",
+"##############",
+""
+];
+
+let map, player, ghosts, score, lives, gameOver, won;
+let direction = {x: 0, y: 0};
+let nextDirection = {x: 0, y: 0};
+
+function restart() {
+    map = originalMap.filter(row => row.length).map(row => row.split(""));
+
+    player = {x: 1, y: 1};
+    ghosts = [
+        {x: 12, y: 1, color: "red", move: 0},
+        {x: 12, y: 9, color: "pink", move: 0},
+        {x: 1, y: 9, color: "cyan", move: 0}
+    ];
+
+    score = 0;
+    lives = 3;
+    gameOver = false;
+    won = false;
+    direction = {x: 0, y: 0};
+    nextDirection = {x: 0, y: 0};
+
+    updateText();
+    draw();
+}
+
+function updateText() {
+    document.getElementById("score").textContent = score;
+    document.getElementById("lives").textContent = lives;
+}
+
+function wall(x, y) {
+    return !map[y] || map[y][x] === "#" || map[y][x] === undefined;
+}
+
+function movePlayer() {
+    let nx = player.x + nextDirection.x;
+    let ny = player.y + nextDirection.y;
+
+    if (!wall(nx, ny)) {
+        direction = {...nextDirection};
+    }
+
+    nx = player.x + direction.x;
+    ny = player.y + direction.y;
+
+    if (!wall(nx, ny)) {
+        player.x = nx;
+        player.y = ny;
+    }
+
+    if (map[player.y][player.x] === ".") {
+        map[player.y][player.x] = " ";
+        score += 10;
+        updateText();
+    }
+}
+
+function moveGhosts() {
+    ghosts.forEach(ghost => {
+        let choices = [
+            {x: 1, y: 0},
+            {x: -1, y: 0},
+            {x: 0, y: 1},
+            {x: 0, y: -1}
+        ];
+
+        choices.sort((a, b) => {
+            let da = Math.abs(ghost.x + a.x - player.x) +
+                     Math.abs(ghost.y + a.y - player.y);
+            let db = Math.abs(ghost.x + b.x - player.x) +
+                     Math.abs(ghost.y + b.y - player.y);
+            return da - db;
+        });
+
+        for (let move of choices) {
+            if (!wall(ghost.x + move.x, ghost.y + move.y)) {
+                ghost.x += move.x;
+                ghost.y += move.y;
+                break;
+            }
+        }
+    });
+}
+
+function checkCollision() {
+    ghosts.forEach(ghost => {
+        if (ghost.x === player.x && ghost.y === player.y) {
+            lives--;
+            updateText();
+
+            if (lives <= 0) {
+                gameOver = true;
+            } else {
+                player = {x: 1, y: 1};
+                direction = {x: 0, y: 0};
+                nextDirection = {x: 0, y: 0};
+            }
+        }
+    });
+}
+
+function checkWin() {
+    let dotsLeft = map.some(row => row.includes("."));
+
+    if (!dotsLeft) {
+        won = true;
+        gameOver = true;
+    }
+}
+
+function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let y = 0; y < map.length; y++) {
+        for (let x = 0; x < map[y].length; x++) {
+            let px = x * tile;
+            let py = y * tile;
+
+            if (map[y][x] === "#") {
+                ctx.fillStyle = "#1717cc";
+                ctx.fillRect(px, py, tile, tile);
+                ctx.strokeStyle = "#4444ff";
+                ctx.strokeRect(px, py, tile, tile);
+            }
+
+            if (map[y][x] === ".") {
+                ctx.fillStyle = "white";
+                ctx.beginPath();
+                ctx.arc(px + 15, py + 15, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+    }
+
+    // Pac-Man
+    ctx.fillStyle = "yellow";
+    ctx.beginPath();
+    ctx.arc(
+        player.x * tile + 15,
+        player.y * tile + 15,
+        12,
+        0.25 * Math.PI,
+        1.75 * Math.PI
+    );
+    ctx.lineTo(player.x * tile + 15, player.y * tile + 15);
+    ctx.fill();
+
+    // Ghosts
+    ghosts.forEach(ghost => {
+        ctx.fillStyle = ghost.color;
+        ctx.beginPath();
+        ctx.arc(ghost.x * tile + 15, ghost.y * tile + 15, 12, Math.PI, 0);
+        ctx.lineTo(ghost.x * tile + 27, ghost.y * tile + 27);
+        ctx.lineTo(ghost.x * tile + 3, ghost.y * tile + 27);
+        ctx.fill();
+
+        ctx.fillStyle = "white";
+        ctx.fillRect(ghost.x * tile + 8, ghost.y * tile + 10, 5, 6);
+        ctx.fillRect(ghost.x * tile + 18, ghost.y * tile + 10, 5, 6);
+    });
+
+    if (gameOver) {
+        ctx.fillStyle = "rgba(0,0,0,0.8)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = won ? "lime" : "red";
+        ctx.font = "bold 32px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText(won ? "YOU WIN!" : "GAME OVER", 210, 200);
+
+        ctx.fillStyle = "white";
+        ctx.font = "18px Arial";
+        ctx.fillText("Press RESTART to play again", 210, 240);
+    }
+}
+
+document.addEventListener("keydown", function(e) {
+    let keys = {
+        ArrowUp: {x: 0, y: -1},
+        ArrowDown: {x: 0, y: 1},
+        ArrowLeft: {x: -1, y: 0},
+        ArrowRight: {x: 1, y: 0}
+    };
+
+    if (keys[e.key]) {
+        e.preventDefault();
+        nextDirection = keys[e.key];
+    }
+});
+
+function gameLoop() {
+    if (!gameOver) {
+        movePlayer();
+
+        if (Math.random() < 0.45) {
+            moveGhosts();
+        }
+
+        checkCollision();
+        checkWin();
+    }
+
+    draw();
+}
+
+restart();
+setInterval(gameLoop, 180);
+
+</script>
+
+</body>
+</html>
+
