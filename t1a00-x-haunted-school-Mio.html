@@ -86,10 +86,14 @@ let won = false;
 
 let facing = {x:1, y:0};
 
+// Countdown variables
+let countdownActive = false;
+let countdownEnd = 0;
+let countdownNumber = 5;
+
 function startGame() {
     player = {x:1, y:1};
 
-    // Five ghosts
     ghosts = [
         {x:18, y:1},
         {x:10, y:3},
@@ -102,14 +106,20 @@ function startGame() {
 
     facing = {x:1, y:0};
 
-    playing = true;
+    playing = false;
     won = false;
+
+    // Start 5 second countdown
+    countdownActive = true;
+    countdownEnd = Date.now() + 5000;
+    countdownNumber = 5;
+
     lastMove = 0;
     lastGhostMove = 0;
 
     document.getElementById("keys").textContent = "0";
     document.getElementById("message").textContent =
-        "Five shadows are hunting you...";
+        "Get ready! The ghosts are coming...";
 
     draw();
 }
@@ -168,7 +178,6 @@ function moveGhost(ghost) {
         [1,0],[-1,0],[0,1],[0,-1]
     ];
 
-    // Find a path toward the player
     let queue = [[ghost.x,ghost.y]];
     let visited = {};
     let previous = {};
@@ -232,7 +241,7 @@ function loseGame() {
 function draw() {
     ctx.clearRect(0,0,800,520);
 
-    // Draw dark school maze
+    // Draw maze
     for (let y=0; y<13; y++) {
         for (let x=0; x<20; x++) {
             ctx.fillStyle = wall(x,y) ? "#292938" : "#777080";
@@ -260,7 +269,7 @@ function draw() {
     ctx.font = "20px Arial";
     ctx.fillText("🚪",18*tile+5,11*tile+29);
 
-    // Draw all five ghosts
+    // Draw ghosts
     ghosts.forEach(ghost => {
         ctx.fillStyle = "#ff2222";
         ctx.shadowColor = "red";
@@ -284,11 +293,11 @@ function draw() {
     ctx.arc(player.x*tile+20,player.y*tile+20,13,0,Math.PI*2);
     ctx.fill();
 
-    // Darken the whole school
+    // Darken school
     ctx.fillStyle = "rgba(0,0,0,0.94)";
     ctx.fillRect(0,0,800,520);
 
-    // Directional flashlight
+    // Flashlight
     let px = player.x*tile+20;
     let py = player.y*tile+20;
 
@@ -308,7 +317,6 @@ function draw() {
     light.addColorStop(0.5, "rgba(255,255,255,0.65)");
     light.addColorStop(1, "rgba(255,255,255,0)");
 
-    // Forward-facing flashlight beam
     ctx.save();
     ctx.translate(px,py);
     ctx.rotate(Math.atan2(fy,fx));
@@ -334,8 +342,25 @@ function draw() {
     ctx.fillStyle = "#00ffff";
     ctx.fill();
 
+    // Countdown screen
+    if (countdownActive) {
+        ctx.fillStyle = "rgba(0,0,0,0.8)";
+        ctx.fillRect(0,0,800,520);
+
+        ctx.fillStyle = "white";
+        ctx.font = "bold 35px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("GET READY!",400,190);
+
+        ctx.fillStyle = "#ff3333";
+        ctx.font = "bold 100px Arial";
+        ctx.fillText(countdownNumber,400,320);
+
+        ctx.textAlign = "left";
+    }
+
     // Game over screen
-    if (!playing) {
+    else if (!playing) {
         ctx.fillStyle = "rgba(0,0,0,0.7)";
         ctx.fillRect(0,0,800,520);
 
@@ -378,6 +403,26 @@ document.addEventListener("keydown",e => {
 
 // Game loop
 function loop() {
+    // Update countdown
+    if (countdownActive) {
+        let remaining = countdownEnd - Date.now();
+
+        countdownNumber = Math.max(1,Math.ceil(remaining/1000));
+
+        if (remaining <= 0) {
+            countdownActive = false;
+            playing = true;
+
+            document.getElementById("message").textContent =
+                "Five shadows are hunting you...";
+
+            lastGhostMove = Date.now();
+        }
+
+        draw();
+    }
+
+    // Move ghosts
     if (playing &&
         Date.now()-lastGhostMove > 550) {
 
