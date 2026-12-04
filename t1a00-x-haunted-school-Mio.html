@@ -54,7 +54,7 @@ button {
 <button onclick="startGame()">Start / Restart</button>
 
 <p>Use WASD or arrow keys to move.</p>
-<p>Find all 3 keys. Avoid the shadow. Escape through the exit!</p>
+<p>Find all 3 keys. Avoid the 5 ghosts. Escape through the exit!</p>
 
 <script>
 const canvas = document.getElementById("game");
@@ -78,18 +78,26 @@ const map = [
 
 const tile = 40;
 
-let player, ghost, keys;
+let player, ghosts, keys;
 let playing = false;
 let lastMove = 0;
 let lastGhostMove = 0;
 let won = false;
 
-// Direction the player faces
 let facing = {x:1, y:0};
 
 function startGame() {
     player = {x:1, y:1};
-    ghost = {x:18, y:1};
+
+    // Five ghosts
+    ghosts = [
+        {x:18, y:1},
+        {x:10, y:3},
+        {x:17, y:5},
+        {x:8, y:9},
+        {x:16, y:10}
+    ];
+
     keys = [[1,11],[6,11],[14,11]];
 
     facing = {x:1, y:0};
@@ -101,7 +109,7 @@ function startGame() {
 
     document.getElementById("keys").textContent = "0";
     document.getElementById("message").textContent =
-        "Something is watching you...";
+        "Five shadows are hunting you...";
 
     draw();
 }
@@ -150,14 +158,17 @@ function movePlayer(dx,dy) {
         }
     }
 
-    if (player.x === ghost.x && player.y === ghost.y) {
-        loseGame();
-    }
+    checkGhostCollision();
 }
 
-function moveGhost() {
-    if (keys.length === 3 || !playing) return;
+function moveGhost(ghost) {
+    if (!playing) return;
 
+    let directions = [
+        [1,0],[-1,0],[0,1],[0,-1]
+    ];
+
+    // Find a path toward the player
     let queue = [[ghost.x,ghost.y]];
     let visited = {};
     let previous = {};
@@ -169,7 +180,7 @@ function moveGhost() {
 
         if (x === player.x && y === player.y) break;
 
-        for (let [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+        for (let [dx,dy] of directions) {
             let nx = x+dx;
             let ny = y+dy;
             let id = nx+","+ny;
@@ -199,8 +210,15 @@ function moveGhost() {
         ghost.y = current[1];
     }
 
-    if (ghost.x === player.x && ghost.y === player.y) {
-        loseGame();
+    checkGhostCollision();
+}
+
+function checkGhostCollision() {
+    for (let ghost of ghosts) {
+        if (ghost.x === player.x && ghost.y === player.y) {
+            loseGame();
+            return;
+        }
     }
 }
 
@@ -208,7 +226,7 @@ function loseGame() {
     playing = false;
 
     document.getElementById("message").textContent =
-        "👻 THE SHADOW CAUGHT YOU! Press Restart to try again.";
+        "👻 THE GHOSTS CAUGHT YOU! Press Restart to try again.";
 }
 
 function draw() {
@@ -242,14 +260,20 @@ function draw() {
     ctx.font = "20px Arial";
     ctx.fillText("🚪",18*tile+5,11*tile+29);
 
-    // Ghost
-    ctx.fillStyle = "#ff2222";
-    ctx.shadowColor = "red";
-    ctx.shadowBlur = 18;
+    // Draw all five ghosts
+    ghosts.forEach(ghost => {
+        ctx.fillStyle = "#ff2222";
+        ctx.shadowColor = "red";
+        ctx.shadowBlur = 18;
 
-    ctx.beginPath();
-    ctx.arc(ghost.x*tile+20,ghost.y*tile+20,14,0,Math.PI*2);
-    ctx.fill();
+        ctx.beginPath();
+        ctx.arc(
+            ghost.x*tile+20,
+            ghost.y*tile+20,
+            14,0,Math.PI*2
+        );
+        ctx.fill();
+    });
 
     ctx.shadowBlur = 0;
 
@@ -271,7 +295,6 @@ function draw() {
     let fx = facing.x;
     let fy = facing.y;
 
-    // Light follows the direction the player faces
     let light = ctx.createRadialGradient(
         px + fx*65,
         py + fy*65,
@@ -285,7 +308,7 @@ function draw() {
     light.addColorStop(0.5, "rgba(255,255,255,0.65)");
     light.addColorStop(1, "rgba(255,255,255,0)");
 
-    // Create a forward-facing flashlight beam
+    // Forward-facing flashlight beam
     ctx.save();
     ctx.translate(px,py);
     ctx.rotate(Math.atan2(fy,fx));
@@ -355,9 +378,13 @@ document.addEventListener("keydown",e => {
 
 // Game loop
 function loop() {
-    if (playing && keys.length < 3 &&
+    if (playing &&
         Date.now()-lastGhostMove > 550) {
-        moveGhost();
+
+        ghosts.forEach(ghost => {
+            if (playing) moveGhost(ghost);
+        });
+
         lastGhostMove = Date.now();
     }
 
@@ -373,4 +400,3 @@ loop();
 
 </body>
 </html>
-
