@@ -2,107 +2,96 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>t2a025-wasd-score-Mio.html</title>
-    <style>
-        html, body {
-            margin: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            font-family: Arial;
-        }
-
-        #game {
-            width: 100vw;
-            height: 100vh;
-            position: relative;
-            overflow: hidden;
-            background: #555;
-        }
-
-        img {
-            position: absolute;
-            width: 100px;
-            height: 80px;
-            object-fit: contain;
-        }
-
-        #info {
-            position: fixed;
-            top: 10px;
-            left: 10px;
-            z-index: 5;
-            color: white;
-        }
-    </style>
+<title>t2a025-wasd-score-Mio.html</title>
+<style>
+body {
+    margin:0;
+    background:linear-gradient(135deg,#101030,#003344);
+    color:white;
+    text-align:center;
+    font-family:Arial;
+}
+canvas {
+    background:#182b46;
+    border:3px solid cyan;
+    max-width:95vw;
+    max-height:75vh;
+}
+button {padding:10px;}
+</style>
 </head>
 <body>
 
-<div id="game">
-    <div id="info">
-        <input id="myText01" value="Score: 10" readonly>
-        <button onclick="myRestart()">Restart</button>
-        <p>Use D to move right and S to move down.</p>
-    </div>
-
-    <img id="myImg01" src="https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?w=250" style="left:20px; top:190px;">
-    <img id="myImg02" src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=250" style="left:35%; top:190px;">
-    <img id="myImg03" src="https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?w=250" style="left:60%; top:190px;">
-    <img id="myImg04" src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=250" style="right:20px; bottom:20px;">
-</div>
+<h2>Mio's WASD Score Game</h2>
+<p>Use WASD to collect the yellow coins. Avoid red blocks!</p>
+<h3 id="score">Score: 0</h3>
+<button onclick="location.reload()">Restart</button>
+<br><br>
+<canvas id="myCanvas" width="600" height="450"></canvas>
 
 <script>
-    let myScore = 10;
+let c=document.getElementById("myCanvas");
+let ctx=c.getContext("2d");
 
-    function myHitOther(a, b) {
-        let x = document.getElementById(a).getBoundingClientRect();
-        let y = document.getElementById(b).getBoundingClientRect();
-        return x.right > y.left && x.left < y.right &&
-               x.bottom > y.top && x.top < y.bottom;
+let player={x:50,y:50};
+let coin={x:300,y:200};
+let blocks=[
+{x:200,y:100},{x:400,y:300},{x:150,y:350}
+];
+let keys={};
+let score=0;
+
+document.onkeydown=e=>keys[e.key.toLowerCase()]=true;
+document.onkeyup=e=>keys[e.key.toLowerCase()]=false;
+
+function draw() {
+    ctx.clearRect(0,0,600,450);
+
+    let nx=player.x, ny=player.y;
+
+    if(keys["w"]) ny-=4;
+    if(keys["s"]) ny+=4;
+    if(keys["a"]) nx-=4;
+    if(keys["d"]) nx+=4;
+
+    nx=Math.max(0,Math.min(575,nx));
+    ny=Math.max(0,Math.min(425,ny));
+
+    if(blocks.some(b=>nx<b.x+35 && nx+25>b.x &&
+        ny<b.y+35 && ny+25>b.y)) {
+        // Stay in the previous position.
+    } else {
+        player.x=nx;
+        player.y=ny;
     }
 
-    function myMove() {
-        let player = document.getElementById('myImg01');
+    ctx.fillStyle="red";
+    blocks.forEach(b=>ctx.fillRect(b.x,b.y,35,35));
 
-        if (myHitOther('myImg01', 'myImg02') || myHitOther('myImg01', 'myImg03')) {
-            player.style.left = '20px';
-            myScore--;
-        }
+    ctx.fillStyle="yellow";
+    ctx.beginPath();
+    ctx.arc(coin.x,coin.y,12,0,Math.PI*2);
+    ctx.fill();
 
-        document.getElementById('myText01').value = 'Score: ' + myScore;
+    ctx.fillStyle="lime";
+    ctx.fillRect(player.x,player.y,25,25);
 
-        if (myScore <= 0) {
-            alert('You lose!');
-            myRestart();
-        }
-
-        if (myHitOther('myImg01', 'myImg04')) {
-            alert('You win!');
-            myRestart();
-        }
+    if(Math.abs(player.x-coin.x)<25 &&
+       Math.abs(player.y-coin.y)<25) {
+        score++;
+        document.getElementById("score").innerText="Score: "+score;
+        coin.x=30+Math.random()*540;
+        coin.y=30+Math.random()*390;
     }
 
-    document.onkeydown = function(e) {
-        let player = document.getElementById('myImg01');
-
-        if (e.key.toLowerCase() == 'd') {
-            player.style.left = Math.min(player.offsetLeft + 10, innerWidth - 100) + 'px';
-        }
-
-        if (e.key.toLowerCase() == 's') {
-            player.style.top = Math.min(player.offsetTop + 10, innerHeight - 80) + 'px';
-        }
-
-        myMove();
-    };
-
-    function myRestart() {
-        document.getElementById('myImg01').style.left = '20px';
-        document.getElementById('myImg01').style.top = '190px';
-        myScore = 10;
-        document.getElementById('myText01').value = 'Score: 10';
+    if(score>=10) {
+        alert("You win! 10 points!");
+        return;
     }
+
+    requestAnimationFrame(draw);
+}
+draw();
 </script>
-
 </body>
 </html>
