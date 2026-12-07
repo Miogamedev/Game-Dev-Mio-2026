@@ -4,60 +4,104 @@
 <head>
 <title>t2a028-bounce-Mio.html</title>
 <style>
+html, body {
+    margin: 0;
+    min-height: 100%;
+}
 body {
-    margin:0;
-    background:linear-gradient(135deg,#101030,#003344);
-    color:white;
-    text-align:center;
-    font-family:Arial;
+    background-image: url("myBackground01.jpg");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
 }
-canvas {
-    background:#192b46;
-    border:3px solid cyan;
-    max-width:95vw;
-    max-height:75vh;
-}
-button {padding:10px;}
 </style>
 </head>
-<body>
 
-<h2>Mio's Bounce Game</h2>
-<p>Watch the player bounce around and reach the trophy!</p>
-<button onclick="location.reload()">Restart</button>
-<br><br>
-<canvas id="myCanvas" width="600" height="450"></canvas>
+<body id="myBody">
+
+<h6>Version 0.1.1-5</h6>
+<h1 align=center><font color=red>t2a028-bounce-Mio.html</font></h1>
 
 <script>
-let c=document.getElementById("myCanvas");
-let ctx=c.getContext("2d");
+let myGlobalX = 0
+let myClock
+let myTimer01
+let myTimer02
+let myHorizontalSpeed = 10
+let myVeritcalSpeed = 6
 
-let player={x:50,y:50,dx:3,dy:3};
-let goal={x:530,y:380};
+function myHitOther(my1,my2){
+   left1 = parseInt(document.getElementById(my1).style.left)
+   right1 = left1 + parseInt(document.getElementById(my1).style.width)
+   top1 = parseInt(document.getElementById(my1).style.top)
+   bottom1 = top1 + parseInt(document.getElementById(my1).style.height)
+   left2 = parseInt(document.getElementById(my2).style.left)
+   right2 = left2 + parseInt(document.getElementById(my2).style.width)
+   top2 = parseInt(document.getElementById(my2).style.top)
+   bottom2 = top2 + parseInt(document.getElementById(my2).style.height)
 
-function draw() {
-    ctx.clearRect(0,0,600,450);
-
-    player.x+=player.dx;
-    player.y+=player.dy;
-
-    if(player.x<0 || player.x>575) player.dx=-player.dx;
-    if(player.y<0 || player.y>425) player.dy=-player.dy;
-
-    ctx.font="40px Arial";
-    ctx.fillText("🏆",goal.x,goal.y);
-
-    ctx.fillStyle="lime";
-    ctx.fillRect(player.x,player.y,25,25);
-
-    if(player.x>goal.x && player.y>goal.y-35) {
-        alert("You win!");
-        return;
-    }
-
-    requestAnimationFrame(draw);
+   if ((right1 >= left2) &&
+       (bottom1 >= top2) &&
+       (left1 <= right2) &&
+       (top1 <= bottom2)){
+       return true
+   }
 }
-draw();
+
+function myCheckHit(){
+
+   if(myHitOther('myImg01','myImg02')){
+       alert('You Win, now go to the next level')
+       document.getElementById('myImg01').style.left = '20px'
+       location = 'https://www.google.ca'
+   }
+
+   if(parseInt(document.getElementById('myImg01').style.left) > window.innerWidth - document.getElementById('myImg01').width){
+       myHorizontalSpeed *= -1
+   }
+
+   if(parseInt(document.getElementById('myImg01').style.left) < -10){
+       myHorizontalSpeed *= -1
+   }
+}
 </script>
+
+<input type=button value="Auto Background Left" onclick="{
+  clearInterval(myClock)
+  myClock = setInterval(function(){
+      myGlobalX -= 5
+      document.getElementById('myBody').style.backgroundPosition = myGlobalX + 'px 0px'
+  }, 100)
+}">
+
+<br><br>
+
+<input type=button value="Auto Right" onTouchStart="{this.click(); event.preventDefault();}" onclick="{
+  clearInterval(myTimer01)
+  clearInterval(myTimer02)
+  myTimer01 = setInterval(function(){
+     document.getElementById('myImg01').style.left = parseInt(document.getElementById('myImg01').style.left) + myHorizontalSpeed + 'px'
+     myCheckHit()
+  }, 50)
+}">
+
+<br><br>
+
+<input type=button value="Auto Down" onTouchStart="{this.click(); event.preventDefault();}" onclick="{
+  clearInterval(myTimer01)
+  clearInterval(myTimer02)
+  myTimer02 = setInterval(function(){
+     document.getElementById('myImg01').style.top = parseInt(document.getElementById('myImg01').style.top) + myVeritcalSpeed + 'px'
+     myCheckHit()
+  }, 50)
+}">
+
+<br><br>
+
+<img id="myImg01" src="myImgNew.jpg" title="myImg01" style="position:absolute; width:100px; height:80px; left:50px; top:190px;">
+
+<img id="myImg02" src="myImgNew.jpg" title="myImg02" style="position:absolute; width:100px; height:80px; left:350px; top:390px;">
+
 </body>
 </html>
