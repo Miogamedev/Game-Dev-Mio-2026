@@ -3,7 +3,12 @@
 <html>
 <head>
     <title>t2a029-flappy-Mio.html</title>
+
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         html, body {
             margin: 0;
             width: 100%;
@@ -17,7 +22,21 @@
             height: 100vh;
             position: relative;
             overflow: hidden;
-            background: skyblue;
+            background: linear-gradient(skyblue, lightblue);
+        }
+
+        #clouds {
+            position: absolute;
+            top: 50px;
+            left: 0;
+            font-size: 60px;
+            white-space: nowrap;
+            animation: moveClouds 15s linear infinite;
+        }
+
+        @keyframes moveClouds {
+            from { transform: translateX(100vw); }
+            to { transform: translateX(-100%); }
         }
 
         #bird {
@@ -25,12 +44,15 @@
             left: 80px;
             top: 200px;
             font-size: 45px;
+            z-index: 3;
         }
 
         .pipe {
             position: absolute;
             width: 65px;
             background: green;
+            border: 4px solid darkgreen;
+            z-index: 2;
         }
 
         #controls {
@@ -39,29 +61,63 @@
             left: 10px;
             z-index: 5;
         }
+
+        #score {
+            font-size: 25px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px black;
+        }
+
+        button {
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        #message {
+            position: absolute;
+            top: 45%;
+            width: 100%;
+            text-align: center;
+            font-size: 30px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px black;
+            z-index: 6;
+            pointer-events: none;
+        }
     </style>
 </head>
+
 <body>
 
 <div id="game" onclick="myJump()">
+
     <div id="controls">
         <button onclick="myRestart(); event.stopPropagation();">Restart</button>
-        <span>Click the game to jump!</span>
+        <span id="score">Score: 0</span>
+        <p>Click or press SPACE to jump!</p>
     </div>
+
+    <div id="clouds">☁️ ☁️ ☁️ ☁️ ☁️</div>
 
     <div id="bird">🐦</div>
 
-    <div id="pipe1" class="pipe" style="left:35%; top:0; height:35%;"></div>
-    <div id="pipe2" class="pipe" style="left:35%; bottom:0; height:35%;"></div>
+    <div id="message">FLAPPY BIRD!</div>
 
-    <div id="finish" style="position:absolute; right:30px; top:45%; font-size:40px;">🏆</div>
 </div>
 
 <script>
     let birdY = 200;
     let speed = 0;
     let gameOver = false;
-    let myTimer;
+    let score = 0;
+    let pipes = [];
+    let pipeTimer = 0;
+    let gameTimer;
+
+    const game = document.getElementById('game');
+    const bird = document.getElementById('bird');
 
     function myJump() {
         if (!gameOver) {
@@ -69,43 +125,129 @@
         }
     }
 
+    document.addEventListener('keydown', function(e) {
+        if (e.code === 'Space') {
+            e.preventDefault();
+            myJump();
+        }
+    });
+
+    function myCreatePipe() {
+        let gap = 190;
+        let topHeight = 100 + Math.random() * (innerHeight - gap - 200);
+
+        let top = document.createElement('div');
+        top.className = 'pipe';
+        top.style.height = topHeight + 'px';
+        top.style.top = '0px';
+        top.style.left = innerWidth + 'px';
+
+        let bottom = document.createElement('div');
+        bottom.className = 'pipe';
+        bottom.style.height = (innerHeight - topHeight - gap) + 'px';
+        bottom.style.bottom = '0px';
+        bottom.style.left = innerWidth + 'px';
+
+        game.appendChild(top);
+        game.appendChild(bottom);
+
+        pipes.push({
+            top: top,
+            bottom: bottom,
+            x: innerWidth,
+            scored: false
+        });
+    }
+
     function myHit(a, b) {
-        let x = document.getElementById(a).getBoundingClientRect();
-        let y = document.getElementById(b).getBoundingClientRect();
+        let x = a.getBoundingClientRect();
+        let y = b.getBoundingClientRect();
 
         return x.right > y.left && x.left < y.right &&
                x.bottom > y.top && x.top < y.bottom;
     }
 
-    function myAuto() {
-        clearInterval(myTimer);
+    function myEnd(message) {
+        gameOver = true;
+        document.getElementById('message').innerText = message;
+    }
 
-        myTimer = setInterval(function() {
+    function myAuto() {
+        clearInterval(gameTimer);
+
+        gameTimer = setInterval(function() {
             if (gameOver) return;
 
-            speed = speed + 0.5;
-            birdY = birdY + speed;
+            speed += 0.5;
+            birdY += speed;
+            bird.style.top = birdY + 'px';
 
-            document.getElementById('bird').style.top = birdY + 'px';
+            pipeTimer++;
 
-            if (birdY < 0 || birdY > innerHeight - 50 ||
-                myHit('bird', 'pipe1') || myHit('bird', 'pipe2')) {
-                gameOver = true;
-                alert('Game Over!');
+            if (pipeTimer > 85) {
+                myCreatePipe();
+                pipeTimer = 0;
             }
 
-            if (myHit('bird', 'finish')) {
-                gameOver = true;
-                alert('You win!');
+            let birdRect = bird.getBoundingClientRect();
+
+            if (birdY < 0 || birdY > innerHeight - 50) {
+                myEnd('GAME OVER! Score: ' + score);
             }
+
+            for (let i = pipes.length - 1; i >= 0; i--) {
+                let p = pipes[i];
+
+                p.x -= 4 + Math.floor(score / 5);
+
+                p.top.style.left = p.x + 'px';
+                p.bottom.style.left = p.x + 'px';
+
+                if (myHit(bird, p.top) || myHit(bird, p.bottom)) {
+                    myEnd('GAME OVER! Score: ' + score);
+                }
+
+                if (!p.scored && p.x < 80) {
+                    p.scored = true;
+                    score++;
+
+                    document.getElementById('score').innerText =
+                        'Score: ' + score;
+
+                    if (score >= 15) {
+                        myEnd('YOU WIN! 🏆');
+                    }
+                }
+
+                if (p.x < -80) {
+                    p.top.remove();
+                    p.bottom.remove();
+                    pipes.splice(i, 1);
+                }
+            }
+
         }, 30);
     }
 
     function myRestart() {
         birdY = 200;
         speed = 0;
+        score = 0;
+        pipeTimer = 0;
         gameOver = false;
-        document.getElementById('bird').style.top = birdY + 'px';
+
+        bird.style.top = birdY + 'px';
+
+        pipes.forEach(function(p) {
+            p.top.remove();
+            p.bottom.remove();
+        });
+
+        pipes = [];
+
+        document.getElementById('score').innerText = 'Score: 0';
+        document.getElementById('message').innerText = '';
+
     }
 
     myAuto();
@@ -113,3 +255,4 @@
 
 </body>
 </html>
+
