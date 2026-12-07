@@ -3,107 +3,207 @@
 <html>
 <head>
 <title>t2a026-bullet-Mio.html</title>
+
 <style>
+* { box-sizing: border-box; }
+
 body {
-    margin:0;
-    background:linear-gradient(135deg,#101030,#003344);
-    color:white;
-    text-align:center;
-    font-family:Arial;
+    margin: 0;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+    background: url("myBackground01.jpg") center / cover fixed;
+    overflow: hidden;
 }
-canvas {
-    background:#172039;
-    border:3px solid cyan;
-    max-width:95vw;
-    max-height:75vh;
+
+h1 {
+    color: yellow;
+    text-shadow: 2px 2px 5px black;
+    margin: 8px;
 }
-button {padding:10px;}
+
+#game {
+    position: relative;
+    width: 100vw;
+    height: 75vh;
+    overflow: hidden;
+    border: 3px solid white;
+    background: rgba(0,0,0,0.25);
+}
+
+img {
+    position: absolute;
+    width: 90px;
+    height: 75px;
+    object-fit: contain;
+}
+
+.bullet {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    background: yellow;
+    border-radius: 50%;
+    left: -30px;
+}
+
+button, input {
+    padding: 9px;
+    margin: 5px;
+    font-size: 16px;
+}
 </style>
 </head>
+
 <body>
 
-<h2>Mio's Target Game</h2>
-<p>A and D to move. SPACE to shoot!</p>
-<h3 id="score">Score: 0</h3>
-<button onclick="location.reload()">Restart</button>
-<br><br>
-<canvas id="myCanvas" width="600" height="450"></canvas>
+<h1>t2a026-bullet-Mio.html</h1>
+<p>Press D to move right and S to move down. Shoot the target!</p>
+
+<input id="myText01" value="Score: 10" size="20" readonly>
+
+<div id="game">
+
+    <img id="myImg01"
+    src="https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?w=250"
+    style="left:20px; top:190px;">
+
+    <img id="myImg02"
+    src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=250"
+    style="left:35%; top:190px;">
+
+    <img id="myImg03"
+    src="https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?w=250"
+    style="left:60%; top:190px;">
+
+    <img id="myImg04"
+    src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=250"
+    style="left:80%; top:65%;">
+
+    <div id="myBullet01" class="bullet" style="top:190px;"></div>
+    <div id="myBullet02" class="bullet" style="top:190px;"></div>
+
+</div>
+
+<button onclick="myMoveRight()">Right</button>
+<button onclick="myMoveDown()">Down</button>
+<button onclick="myShoot()">Shoot</button>
+<button onclick="myRestart()">Restart</button>
 
 <script>
-let c=document.getElementById("myCanvas");
-let ctx=c.getContext("2d");
+let myScore = 10;
+let myGun01;
+let myGun02;
+let myShooting = 1;
 
-let playerX=280;
-let bullets=[];
-let targets=[];
-let score=0;
-let keys={};
+function myHitOther(a,b) {
+    let x = document.getElementById(a).getBoundingClientRect();
+    let y = document.getElementById(b).getBoundingClientRect();
 
-document.onkeydown=e=>{
-    keys[e.key.toLowerCase()]=true;
-
-    if(e.code==="Space") {
-        e.preventDefault();
-        bullets.push({x:playerX+10,y:390});
-    }
-};
-
-document.onkeyup=e=>keys[e.key.toLowerCase()]=false;
-
-for(let i=0;i<5;i++) {
-    targets.push({
-        x:50+i*110,
-        y:70,
-        alive:true
-    });
+    return x.right > y.left && x.left < y.right &&
+           x.bottom > y.top && x.top < y.bottom;
 }
 
-function draw() {
-    ctx.clearRect(0,0,600,450);
+function myCheckHit() {
+    let player = document.getElementById('myImg01');
 
-    if(keys["a"]) playerX-=5;
-    if(keys["d"]) playerX+=5;
+    if (myHitOther('myImg01','myImg02') ||
+        myHitOther('myImg01','myImg03')) {
+        player.style.left = '20px';
+        myScore--;
+    }
 
-    playerX=Math.max(0,Math.min(570,playerX));
-
-    ctx.fillStyle="lime";
-    ctx.fillRect(playerX,400,30,25);
-
-    ctx.fillStyle="yellow";
-    bullets.forEach((b,i)=>{
-        b.y-=7;
-        ctx.fillRect(b.x,b.y,6,15);
-
-        if(b.y<0) bullets.splice(i,1);
-    });
-
-    ctx.fillStyle="red";
-    targets.forEach(t=>{
-        if(t.alive) {
-            ctx.fillRect(t.x,t.y,35,35);
-        }
-    });
-
-    targets.forEach(t=>{
-        bullets.forEach((b,i)=>{
-            if(t.alive && b.x<t.x+35 && b.x+6>t.x &&
-               b.y<t.y+35 && b.y+15>t.y) {
-                t.alive=false;
-                bullets.splice(i,1);
-                score++;
-                document.getElementById("score").innerText="Score: "+score;
-            }
-        });
-    });
-
-    if(score>=5) {
-        alert("You win!");
+    if (myScore <= 0) {
+        alert('You lose!');
+        myRestart();
         return;
     }
 
-    requestAnimationFrame(draw);
+    if (myHitOther('myImg01','myImg04')) {
+        alert('You win!');
+        myRestart();
+        return;
+    }
+
+    document.getElementById('myText01').value = 'Score: ' + myScore;
 }
-draw();
+
+function myMoveRight() {
+    let p = document.getElementById('myImg01');
+    p.style.left = parseInt(p.style.left) + 10 + 'px';
+    myCheckHit();
+}
+
+function myMoveDown() {
+    let p = document.getElementById('myImg01');
+    p.style.top = parseInt(p.style.top) + 10 + 'px';
+    myCheckHit();
+}
+
+document.onkeydown = function(e) {
+    if (e.key.toLowerCase() == 'd') myMoveRight();
+    if (e.key.toLowerCase() == 's') myMoveDown();
+};
+
+function myShoot() {
+    let bulletName;
+    let timerName;
+
+    if (myShooting == 1) {
+        bulletName = 'myBullet01';
+        timerName = 'one';
+        myShooting = 2;
+    } else {
+        bulletName = 'myBullet02';
+        timerName = 'two';
+        myShooting = 1;
+    }
+
+    let bullet = document.getElementById(bulletName);
+    let player = document.getElementById('myImg01');
+
+    bullet.style.left = (parseInt(player.style.left) + 80) + 'px';
+    bullet.style.top = (parseInt(player.style.top) + 32) + 'px';
+
+    if (timerName == 'one') clearInterval(myGun01);
+    else clearInterval(myGun02);
+
+    let timer = setInterval(function() {
+        bullet.style.left = parseInt(bullet.style.left) + 10 + 'px';
+
+        if (myHitOther(bulletName,'myImg03')) {
+            clearInterval(timer);
+            bullet.style.left = '-30px';
+            myScore++;
+            document.getElementById('myText01').value = 'Score: ' + myScore;
+        }
+
+        if (parseInt(bullet.style.left) > window.innerWidth) {
+            clearInterval(timer);
+            bullet.style.left = '-30px';
+        }
+    }, 20);
+
+    if (timerName == 'one') myGun01 = timer;
+    else myGun02 = timer;
+}
+
+function myRestart() {
+    clearInterval(myGun01);
+    clearInterval(myGun02);
+
+    let p = document.getElementById('myImg01');
+    p.style.left = '20px';
+    p.style.top = '190px';
+
+    document.getElementById('myBullet01').style.left = '-30px';
+    document.getElementById('myBullet02').style.left = '-30px';
+
+    myScore = 10;
+    myShooting = 1;
+    document.getElementById('myText01').value = 'Score: 10';
+}
 </script>
+
 </body>
 </html>
