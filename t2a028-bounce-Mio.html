@@ -2,119 +2,62 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>t2a028-bounce-Mio.html</title>
-    <style>
-        html, body {
-            margin: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            font-family: Arial;
-        }
-
-        #game {
-            width: 100vw;
-            height: 100vh;
-            position: relative;
-            overflow: hidden;
-            background: #555;
-        }
-
-        img {
-            position: absolute;
-            width: 100px;
-            height: 80px;
-            object-fit: contain;
-        }
-
-        #controls {
-            position: fixed;
-            top: 10px;
-            left: 10px;
-            z-index: 5;
-        }
-
-        button { padding: 8px; }
-    </style>
+<title>t2a028-bounce-Mio.html</title>
+<style>
+body {
+    margin:0;
+    background:linear-gradient(135deg,#101030,#003344);
+    color:white;
+    text-align:center;
+    font-family:Arial;
+}
+canvas {
+    background:#192b46;
+    border:3px solid cyan;
+    max-width:95vw;
+    max-height:75vh;
+}
+button {padding:10px;}
+</style>
 </head>
 <body>
 
-<div id="game">
-    <div id="controls">
-        <button onclick="myAutoRight()">Auto Right</button>
-        <button onclick="myAutoDown()">Auto Down</button>
-        <button onclick="myStop()">Stop</button>
-        <button onclick="myRestart()">Restart</button>
-    </div>
-
-    <img id="myImg01" src="https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?w=250" style="left:20px; top:190px;">
-    <img id="myImg02" src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=250" style="right:50px; bottom:50px;">
-</div>
+<h2>Mio's Bounce Game</h2>
+<p>Watch the player bounce around and reach the trophy!</p>
+<button onclick="location.reload()">Restart</button>
+<br><br>
+<canvas id="myCanvas" width="600" height="450"></canvas>
 
 <script>
-    let myHorizontalSpeed = 5;
-    let myVerticalSpeed = 5;
-    let myTimer;
+let c=document.getElementById("myCanvas");
+let ctx=c.getContext("2d");
 
-    function myHitOther(a, b) {
-        let x = document.getElementById(a).getBoundingClientRect();
-        let y = document.getElementById(b).getBoundingClientRect();
+let player={x:50,y:50,dx:3,dy:3};
+let goal={x:530,y:380};
 
-        return x.right > y.left && x.left < y.right &&
-               x.bottom > y.top && x.top < y.bottom;
+function draw() {
+    ctx.clearRect(0,0,600,450);
+
+    player.x+=player.dx;
+    player.y+=player.dy;
+
+    if(player.x<0 || player.x>575) player.dx=-player.dx;
+    if(player.y<0 || player.y>425) player.dy=-player.dy;
+
+    ctx.font="40px Arial";
+    ctx.fillText("🏆",goal.x,goal.y);
+
+    ctx.fillStyle="lime";
+    ctx.fillRect(player.x,player.y,25,25);
+
+    if(player.x>goal.x && player.y>goal.y-35) {
+        alert("You win!");
+        return;
     }
 
-    function myAutoRight() {
-        myStop();
-
-        myTimer = setInterval(function() {
-            let player = document.getElementById('myImg01');
-            let x = player.offsetLeft + myHorizontalSpeed;
-
-            if (x > innerWidth - 100 || x < 0) {
-                myHorizontalSpeed = -myHorizontalSpeed;
-            }
-
-            player.style.left = x + 'px';
-            myCheckHit();
-        }, 30);
-    }
-
-    function myAutoDown() {
-        myStop();
-
-        myTimer = setInterval(function() {
-            let player = document.getElementById('myImg01');
-            let y = player.offsetTop + myVerticalSpeed;
-
-            if (y > innerHeight - 80 || y < 0) {
-                myVerticalSpeed = -myVerticalSpeed;
-            }
-
-            player.style.top = y + 'px';
-            myCheckHit();
-        }, 30);
-    }
-
-    function myCheckHit() {
-        if (myHitOther('myImg01', 'myImg02')) {
-            alert('You win!');
-            myRestart();
-        }
-    }
-
-    function myStop() {
-        clearInterval(myTimer);
-    }
-
-    function myRestart() {
-        myStop();
-        document.getElementById('myImg01').style.left = '20px';
-        document.getElementById('myImg01').style.top = '190px';
-        myHorizontalSpeed = 5;
-        myVerticalSpeed = 5;
-    }
+    requestAnimationFrame(draw);
+}
+draw();
 </script>
-
 </body>
 </html>
