@@ -6,99 +6,173 @@
 <style>
 body {
     margin: 0;
-    background: #111;
     color: white;
-    text-align: center;
     font-family: Arial;
+    text-align: center;
+    background: url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1600") center/cover fixed;
 }
 #game {
-    width: 100vw;
-    height: 75vh;
     position: relative;
+    width: 100%;
+    height: 650px;
     overflow: hidden;
-    background: linear-gradient(#0004,#0004), url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1600") center/cover;
+    background: #0004;
 }
 .car {
     position: absolute;
-    width: 115px;
+    width: 110px;
     height: 85px;
     object-fit: contain;
 }
-#player { left: 20px; top: 180px; }
-#enemy { left: 60%; top: 180px; }
-#trophy { position: absolute; left: 88%; top: 65%; font-size: 65px; }
-button { padding: 10px; margin: 5px; }
+button {
+    padding: 10px;
+    margin: 5px;
+}
 </style>
 </head>
-<body>
+<body id="myBody">
 
-<h1>Mio Lamborghini Bounce Game</h1>
-<p>Use the buttons to move your white Lamborghini to the trophy!</p>
+<h1>t2a028-bounce-Mio.html</h1>
+<p>Move your Lamborghini. Try to avoid the other car and reach the trophy!</p>
+
+<input id="myText01" value="Ready!" size="35" readonly><br><br>
+
+<button onclick="myBackground()">Auto Background Left</button>
+<button onclick="myAutoRight()">Auto Right</button>
+<button onclick="myAutoDown()">Auto Down</button>
+<button onclick="myMoveRight()">Right</button>
+<button onclick="myMoveDown()">Down</button>
+<button onclick="myRestart()">Restart</button>
 
 <div id="game">
-    <img id="player" class="car"
-    src="https://upload.wikimedia.org/wikipedia/commons/0/05/Lamborghini_Gallardo_LP560-4_-_003.jpg">
+    <img id="myImg01" class="car"
+    src="https://upload.wikimedia.org/wikipedia/commons/0/05/Lamborghini_Gallardo_LP560-4_-_003.jpg"
+    style="left:50px;top:190px;">
 
-    <img id="enemy" class="car"
-    src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Lamborghini_Murcielago_side.jpg">
+    <img id="myImg02" class="car"
+    src="https://upload.wikimedia.org/wikipedia/commons/a/a4/Lamborghini_Murcielago_side.jpg"
+    style="left:500px;top:190px;">
 
-    <div id="trophy">🏆</div>
+    <div id="myImg03" style="position:absolute;left:85%;top:390px;font-size:65px;">🏆</div>
 </div>
 
-<button onclick="moveRight()">Right</button>
-<button onclick="moveDown()">Down</button>
-<button onclick="moveUp()">Up</button>
-<button onclick="restart()">Restart</button>
-
 <script>
-function hit(a,b) {
-    let x = document.getElementById(a).getBoundingClientRect();
-    let y = document.getElementById(b).getBoundingClientRect();
-    return x.right > y.left && x.left < y.right &&
-           x.bottom > y.top && x.top < y.bottom;
+let myGlobalX = 0;
+let myClock;
+let myTimer01;
+let myTimer02;
+let myHorizontalSpeed = 10;
+let myVerticalSpeed = 6;
+
+function myHitOther(my1,my2) {
+    let a = document.getElementById(my1).getBoundingClientRect();
+    let b = document.getElementById(my2).getBoundingClientRect();
+
+    return a.right > b.left && a.left < b.right &&
+           a.bottom > b.top && a.top < b.bottom;
 }
 
-function checkGame() {
-    if (hit('player','enemy')) {
-        alert('You bumped into the other Lamborghini!');
-        restart();
+function myCheckHit() {
+    let player = document.getElementById('myImg01');
+    let game = document.getElementById('game');
+
+    if (myHitOther('myImg01','myImg02')) {
+        player.style.left = '50px';
+        player.style.top = '190px';
+        myHorizontalSpeed *= -1;
+        document.getElementById('myText01').value = 'You hit the other car!';
     }
 
-    if (hit('player','trophy')) {
-        alert('You win! You got the trophy!');
-        restart();
+    if (myHitOther('myImg01','myImg03')) {
+        alert('You win! You reached the trophy!');
+        myRestart();
+        return;
+    }
+
+    if (player.offsetLeft >= game.clientWidth - player.offsetWidth) {
+        myHorizontalSpeed = -Math.abs(myHorizontalSpeed);
+    }
+
+    if (player.offsetLeft <= 0) {
+        myHorizontalSpeed = Math.abs(myHorizontalSpeed);
+    }
+
+    if (player.offsetTop >= game.clientHeight - player.offsetHeight) {
+        myVerticalSpeed = -Math.abs(myVerticalSpeed);
+    }
+
+    if (player.offsetTop <= 0) {
+        myVerticalSpeed = Math.abs(myVerticalSpeed);
     }
 }
 
-function moveRight() {
-    let p = document.getElementById('player');
-    p.style.left = Math.min(p.offsetLeft + 15, document.getElementById('game').clientWidth - p.offsetWidth) + 'px';
-    checkGame();
+function myBackground() {
+    clearInterval(myClock);
+    myClock = setInterval(function() {
+        myGlobalX -= 5;
+        document.getElementById('myBody').style.backgroundPosition = myGlobalX + 'px 0px';
+    },100);
 }
 
-function moveDown() {
-    let p = document.getElementById('player');
-    p.style.top = Math.min(p.offsetTop + 15, document.getElementById('game').clientHeight - p.offsetHeight) + 'px';
-    checkGame();
+function myAutoRight() {
+    clearInterval(myTimer01);
+    clearInterval(myTimer02);
+
+    myTimer01 = setInterval(function() {
+        let p = document.getElementById('myImg01');
+        p.style.left = p.offsetLeft + myHorizontalSpeed + 'px';
+        myCheckHit();
+    },50);
 }
 
-function moveUp() {
-    let p = document.getElementById('player');
-    p.style.top = Math.max(p.offsetTop - 15, 0) + 'px';
-    checkGame();
+function myAutoDown() {
+    clearInterval(myTimer01);
+    clearInterval(myTimer02);
+
+    myTimer02 = setInterval(function() {
+        let p = document.getElementById('myImg01');
+        p.style.top = p.offsetTop + myVerticalSpeed + 'px';
+        myCheckHit();
+    },50);
 }
 
-document.onkeydown = function(e) {
-    if (e.key == 'ArrowRight' || e.key.toLowerCase() == 'd') moveRight();
-    if (e.key == 'ArrowDown' || e.key.toLowerCase() == 's') moveDown();
-    if (e.key == 'ArrowUp' || e.key.toLowerCase() == 'w') moveUp();
-};
+function myMoveRight() {
+    let p = document.getElementById('myImg01');
+    p.style.left = Math.max(0, Math.min(p.offsetLeft + 15,
+        document.getElementById('game').clientWidth - p.offsetWidth)) + 'px';
+    myCheckHit();
+}
 
-function restart() {
-    document.getElementById('player').style.left = '20px';
-    document.getElementById('player').style.top = '180px';
+function myMoveDown() {
+    let p = document.getElementById('myImg01');
+    p.style.top = Math.max(0, Math.min(p.offsetTop + 15,
+        document.getElementById('game').clientHeight - p.offsetHeight)) + 'px';
+    myCheckHit();
+}
+
+document.addEventListener('keydown', function(event) {
+    if (event.key.toLowerCase() == 'd' || event.key == 'ArrowRight') {
+        event.preventDefault();
+        myMoveRight();
+    }
+    if (event.key.toLowerCase() == 's' || event.key == 'ArrowDown') {
+        event.preventDefault();
+        myMoveDown();
+    }
+});
+
+function myRestart() {
+    clearInterval(myTimer01);
+    clearInterval(myTimer02);
+    clearInterval(myClock);
+
+    document.getElementById('myImg01').style.left = '50px';
+    document.getElementById('myImg01').style.top = '190px';
+
+    myHorizontalSpeed = 10;
+    myVerticalSpeed = 6;
+    document.getElementById('myText01').value = 'Ready!';
 }
 </script>
 </body>
 </html>
-
