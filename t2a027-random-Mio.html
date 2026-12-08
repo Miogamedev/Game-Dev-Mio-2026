@@ -4,167 +4,70 @@
 <head>
 <title>t2a027-random-Mio.html</title>
 <style>
-body {
-    margin: 0;
-    color: white;
-    font-family: Arial;
-    text-align: center;
-    background: url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1600") center/cover fixed;
-}
+body { margin:0; background:#111; color:white; text-align:center; font-family:Arial; }
+h1 { color:yellow; margin:8px; }
 #game {
-    position: relative;
-    width: 100%;
-    height: 650px;
-    overflow: hidden;
-    background: #0004;
+ width:100%; height:75vh; position:relative; overflow:hidden;
+ background:url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1600') center/cover;
 }
-.car {
-    position: absolute;
-    width: 100px;
-    height: 80px;
-    object-fit: contain;
-}
-button {
-    padding: 10px;
-    margin: 5px;
-}
+img { position:absolute; width:75px; height:75px; object-fit:contain; }
+#flag { position:absolute; left:88%; top:75%; font-size:55px; }
+button { padding:10px 20px; margin:5px; }
 </style>
 </head>
-<body id="myBody">
+<body>
 
-<h1>t2a027-random-Mio.html</h1>
-<p>Use D and S to move. Avoid the random car and reach the trophy!</p>
-
-<input id="myText01" value="Ready!" size="35" readonly><br><br>
-
-<button onclick="myBackground()">Auto Background Left</button>
-<button onclick="myMoveRight()">Right</button>
-<button onclick="myMoveDown()">Down</button>
-<button onclick="myAutoRight()">Auto Right</button>
-<button onclick="myRestart()">Restart</button>
+<h1>🍄 Mario Random Goomba</h1>
+<p>Use D and S to move. Avoid the moving Goomba!</p>
 
 <div id="game">
-    <img id="myImg01" class="car"
-    src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=300"
-    style="left:20px;top:190px;">
-
-    <img id="myImg02" class="car"
-    src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=300"
-    style="left:350px;top:190px;">
-
-    <img id="myImg03" class="car"
-    src="https://images.unsplash.com/photo-1511919884226-fd3cad34687c?w=300"
-    style="left:550px;top:350px;">
-
-    <div id="myImg04" style="position:absolute;left:85%;top:390px;font-size:65px;">🏆</div>
+<img id="myImg01" src="https://pngimg.com/uploads/mario/mario_PNG106.png" style="left:20px;top:190px;">
+<img id="myImg02" src="https://www.pngkey.com/png/detail/187-1876253_mario-goomba-transparent-background.png" style="left:400px;top:190px;">
+<div id="flag">🏁</div>
 </div>
 
+<button onclick="myRestart()">Restart</button>
+
 <script>
-let myGlobalX = 0;
-let myClock;
-let myTimer01;
-let myTimer02;
+let game=document.getElementById('game');
 
-function myHitOther(my1,my2) {
-    let a = document.getElementById(my1).getBoundingClientRect();
-    let b = document.getElementById(my2).getBoundingClientRect();
-
-    return a.right > b.left && a.left < b.right &&
-           a.bottom > b.top && a.top < b.bottom;
+function myHitOther(a,b) {
+ let x=a.getBoundingClientRect(), y=b.getBoundingClientRect();
+ return x.right>y.left && x.left<y.right && x.bottom>y.top && x.top<y.bottom;
 }
+
+document.onkeydown=function(e) {
+ let mario=document.getElementById('myImg01');
+ if(e.key.toLowerCase()=='d') mario.style.left=Math.min(game.clientWidth-75,parseInt(mario.style.left)+10)+'px';
+ if(e.key.toLowerCase()=='s') mario.style.top=Math.min(game.clientHeight-75,parseInt(mario.style.top)+10)+'px';
+ myCheckHit();
+};
 
 function myCheckHit() {
-    let player = document.getElementById('myImg01');
-
-    if (myHitOther('myImg01','myImg02') ||
-        myHitOther('myImg01','myImg03')) {
-        player.style.left = '20px';
-        document.getElementById('myText01').value = 'You hit a car!';
-    }
-
-    if (myHitOther('myImg01','myImg04')) {
-        alert('You win! You reached the trophy!');
-        myRestart();
-    }
-
-    if (player.offsetLeft > document.getElementById('game').clientWidth - player.offsetWidth) {
-        player.style.left = '10px';
-    }
+ let mario=document.getElementById('myImg01');
+ if(myHitOther(mario,document.getElementById('myImg02'))) {
+   alert('The Goomba got Mario!');
+   myRestart();
+ }
+ if(myHitOther(mario,document.getElementById('flag'))) {
+   alert('You win!');
+   myRestart();
+ }
 }
 
-function myMoveRight() {
-    let p = document.getElementById('myImg01');
-    let game = document.getElementById('game');
-    p.style.left = Math.min(p.offsetLeft + 15, game.clientWidth - p.offsetWidth) + 'px';
-    myCheckHit();
-}
-
-function myMoveDown() {
-    let p = document.getElementById('myImg01');
-    let game = document.getElementById('game');
-    p.style.top = Math.min(p.offsetTop + 15, game.clientHeight - p.offsetHeight) + 'px';
-    myCheckHit();
-}
-
-function myBackground() {
-    clearInterval(myClock);
-    myClock = setInterval(function() {
-        myGlobalX -= 5;
-        document.getElementById('myBody').style.backgroundPosition = myGlobalX + 'px 0px';
-    },100);
-}
-
-function myAutoRight() {
-    clearInterval(myTimer01);
-    myTimer01 = setInterval(function() {
-        let p = document.getElementById('myImg01');
-        p.style.left = p.offsetLeft + 10 + 'px';
-        myCheckHit();
-    },50);
-}
-
-function myStartRandom() {
-    clearInterval(myTimer02);
-    myTimer02 = setInterval(function() {
-        let enemy = document.getElementById('myImg02');
-        let game = document.getElementById('game');
-
-        let newX = enemy.offsetLeft + Math.floor(Math.random() * 20) - 9;
-        let newY = enemy.offsetTop + Math.floor(Math.random() * 20) - 9;
-
-        enemy.style.left = Math.max(0, Math.min(newX, game.clientWidth - enemy.offsetWidth)) + 'px';
-        enemy.style.top = Math.max(0, Math.min(newY, game.clientHeight - enemy.offsetHeight)) + 'px';
-
-        myCheckHit();
-    },100);
-}
-
-document.addEventListener('keydown', function(event) {
-    if (event.key.toLowerCase() == 'd' || event.key == 'ArrowRight') {
-        event.preventDefault();
-        myMoveRight();
-    }
-    if (event.key.toLowerCase() == 's' || event.key == 'ArrowDown') {
-        event.preventDefault();
-        myMoveDown();
-    }
-});
+let myRandomTimer=setInterval(function() {
+ let enemy=document.getElementById('myImg02');
+ enemy.style.left=Math.max(0,Math.min(game.clientWidth-75,parseInt(enemy.style.left)+Math.floor(Math.random()*21)-10))+'px';
+ enemy.style.top=Math.max(0,Math.min(game.clientHeight-75,parseInt(enemy.style.top)+Math.floor(Math.random()*21)-10))+'px';
+ myCheckHit();
+},200);
 
 function myRestart() {
-    clearInterval(myTimer01);
-    clearInterval(myTimer02);
-    clearInterval(myClock);
-
-    document.getElementById('myImg01').style.left = '20px';
-    document.getElementById('myImg01').style.top = '190px';
-    document.getElementById('myImg02').style.left = '350px';
-    document.getElementById('myImg02').style.top = '190px';
-
-    document.getElementById('myText01').value = 'Ready!';
-    myStartRandom();
+ document.getElementById('myImg01').style.left='20px';
+ document.getElementById('myImg01').style.top='190px';
+ document.getElementById('myImg02').style.left='400px';
+ document.getElementById('myImg02').style.top='190px';
 }
-
-myStartRandom();
 </script>
 </body>
 </html>
