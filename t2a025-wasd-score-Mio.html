@@ -1,71 +1,101 @@
-
 <!DOCTYPE html>
 <html>
 <head>
 <title>t2a025-wasd-score-Mio.html</title>
 <style>
-body { margin:0; background:#111; color:white; text-align:center; font-family:Arial; }
-h1 { margin:8px; color:yellow; }
-p { margin:5px; }
-#game {
- width:100%; height:75vh; position:relative; overflow:hidden;
- background: url('https://images.hdqwalls.com/download/super-mario-3d-world-bowsers-fury-lm-2560x1440.jpg') center/cover no-repeat;
- border-top:4px solid green; border-bottom:4px solid green;
+body {
+    background: #111;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+    margin: 0;
 }
-img { position:absolute; width:75px; height:75px; object-fit:contain; }
-#flag { position:absolute; left:88%; top:75%; font-size:55px; }
-button { padding:10px 20px; margin:5px; }
+#game {
+    width: 100%;
+    height: 75vh;
+    min-height: 450px;
+    position: relative;
+    overflow: hidden;
+    background-image: linear-gradient(#0003,#0003), url('https://www.mariowiki.com/images/1/1a/My_Nintendo_Bowser_wallpaper_desktop.jpg');
+    background-size: cover;
+    background-position: center;
+}
+img {
+    position: absolute;
+    width: 90px;
+    height: 80px;
+    object-fit: contain;
+}
+button {
+    padding: 10px 20px;
+    margin: 10px;
+}
 </style>
 </head>
 <body>
 
-<h1>🍄 Mario WASD Adventure</h1>
+<h1>Mario Goomba Game</h1>
 <p>Use D to move right and S to move down. Avoid the Goombas!</p>
 <input id="myText01" value="Score: 10" readonly>
 
 <div id="game">
-<img id="myImg01" src="https://pngimg.com/uploads/mario/mario_PNG106.png" style="left:20px;top:190px;">
-<img id="myImg02" src="https://www.pngkey.com/png/detail/187-1876253_mario-goomba-transparent-background.png" style="left:350px;top:190px;">
-<img id="myImg03" src="https://www.pngkey.com/png/detail/187-1876253_mario-goomba-transparent-background.png" style="left:550px;top:190px;">
-<div id="flag">🏁</div>
+    <img id="myImg01" src="https://pngimg.com/uploads/mario/mario_PNG106.png" style="left:20px; top:190px;">
+    <img id="myImg02" src="https://www.pngkey.com/png/detail/187-1876253_mario-goomba-transparent-background.png" style="left:35%; top:190px;">
+    <img id="myImg03" src="https://www.pngkey.com/png/detail/187-1876253_mario-goomba-transparent-background.png" style="left:60%; top:190px;">
+    <div id="finish" style="position:absolute; left:88%; top:75%; font-size:55px;">🏁</div>
 </div>
+
 <button onclick="myRestart()">Restart</button>
 
 <script>
 let myScore = 10;
 
 function myHitOther(a,b) {
- let x=document.getElementById(a).getBoundingClientRect();
- let y=document.getElementById(b).getBoundingClientRect();
- return x.right>y.left && x.left<y.right && x.bottom>y.top && x.top<y.bottom;
+    let x = document.getElementById(a).getBoundingClientRect();
+    let y = document.getElementById(b).getBoundingClientRect();
+    return x.right > y.left && x.left < y.right &&
+           x.bottom > y.top && x.top < y.bottom;
 }
 
 function myMove() {
- let mario=document.getElementById('myImg01');
- if(myHitOther('myImg01','myImg02') || myHitOther('myImg01','myImg03')) {
-   mario.style.left='20px';
-   mario.style.top='190px';
-   myScore--;
- }
- document.getElementById('myText01').value='Score: '+myScore;
- if(myScore<=0) { alert('Game over!'); myRestart(); }
- if(myHitOther('myImg01','flag')) { alert('Mario wins!'); myRestart(); }
+    if (myHitOther('myImg01','myImg02') ||
+        myHitOther('myImg01','myImg03')) {
+        document.getElementById('myImg01').style.left = '20px';
+        document.getElementById('myImg01').style.top = '190px';
+        myScore--;
+    }
+
+    document.getElementById('myText01').value = 'Score: ' + myScore;
+
+    if (myScore <= 0) {
+        alert('You lose!');
+        myRestart();
+    }
+
+    if (myHitOther('myImg01','finish')) {
+        alert('You win!');
+        myRestart();
+    }
 }
 
-document.onkeydown=function(e) {
- let mario=document.getElementById('myImg01');
- let game=document.getElementById('game');
- if(e.key.toLowerCase()=='d') mario.style.left=Math.min(game.clientWidth-75,parseInt(mario.style.left)+10)+'px';
- if(e.key.toLowerCase()=='s') mario.style.top=Math.min(game.clientHeight-75,parseInt(mario.style.top)+10)+'px';
- myMove();
+document.onkeydown = function(e) {
+    let player = document.getElementById('myImg01');
+    let game = document.getElementById('game');
+
+    if (e.key.toLowerCase() == 'd')
+        player.style.left = Math.min(parseInt(player.style.left) + 10, game.clientWidth - 90) + 'px';
+
+    if (e.key.toLowerCase() == 's')
+        player.style.top = Math.min(parseInt(player.style.top) + 10, game.clientHeight - 80) + 'px';
+
+    myMove();
 };
 
 function myRestart() {
- let mario=document.getElementById('myImg01');
- mario.style.left='20px';
- mario.style.top='190px';
- myScore=10;
- document.getElementById('myText01').value='Score: 10';
+    document.getElementById('myImg01').style.left = '20px';
+    document.getElementById('myImg01').style.top = '190px';
+    myScore = 10;
+    document.getElementById('myText01').value = 'Score: 10';
 }
 </script>
 </body>
