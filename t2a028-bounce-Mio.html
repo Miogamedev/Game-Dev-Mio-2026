@@ -3,25 +3,54 @@
 <html>
 <head>
 <title>t2a028-bounce-Mio.html</title>
+
 <style>
-body { margin:0; background:#111; color:white; text-align:center; font-family:Arial; }
-h1 { color:yellow; margin:8px; }
-#game {
- width:100%; height:75vh; position:relative; overflow:hidden;
- background: url('https://images.hdqwalls.com/download/super-mario-3d-world-bowsers-fury-lm-2560x1440.jpg') center/cover no-repeat;
+body {
+    background: #111;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+    margin: 0;
 }
-img { position:absolute; width:75px; height:75px; object-fit:contain; }
-button { padding:10px 20px; margin:5px; }
+
+#game {
+    width: 100%;
+    height: 75vh;
+    min-height: 450px;
+    position: relative;
+    overflow: hidden;
+    background-image: linear-gradient(#0003,#0003), url('https://images.hdqwalls.com/download/super-mario-3d-world-bowsers-fury-lm-2560x1440.jpg');
+    background-size: cover;
+    background-position: center;
+}
+
+img {
+    position: absolute;
+    width: 90px;
+    height: 80px;
+    object-fit: contain;
+}
+
+button {
+    padding: 10px 20px;
+    margin: 10px;
+}
 </style>
 </head>
+
 <body>
 
-<h1>🍄 Mario Bounce Game</h1>
-<p>Use Auto Right or Auto Down. Avoid the Goomba!</p>
+<h1>Mario Bounce Game</h1>
+<p>Use the buttons to move Mario and reach the flag!</p>
 
 <div id="game">
-<img id="myImg01" src="https://pngimg.com/uploads/mario/mario_PNG106.png" style="left:20px;top:190px;">
-<img id="myImg02" src="https://www.pngkey.com/png/detail/187-1876253_mario-goomba-transparent-background.png" style="left:750px;top:390px;">
+    <img id="myImg01" src="https://pngimg.com/uploads/mario/mario_PNG106.png"
+         style="left:20px; top:190px;">
+
+    <img id="myImg02" src="https://www.pngkey.com/png/detail/187-1876253_mario-goomba-transparent-background.png"
+         style="left:75%; top:70%;">
+
+    <div id="myFlag" style="position:absolute; left:90%; top:75%; font-size:55px;">🏁</div>
 </div>
 
 <button onclick="myAutoRight()">Auto Right</button>
@@ -30,60 +59,85 @@ button { padding:10px 20px; margin:5px; }
 <button onclick="myRestart()">Restart</button>
 
 <script>
-let myHorizontalSpeed=5;
-let myVerticalSpeed=5;
+
+let myHorizontalSpeed = 5;
+let myVerticalSpeed = 5;
 let myTimer;
 
 function myHitOther(a,b) {
- let x=a.getBoundingClientRect(), y=b.getBoundingClientRect();
- return x.right>y.left && x.left<y.right && x.bottom>y.top && x.top<y.bottom;
+    let x = document.getElementById(a).getBoundingClientRect();
+    let y = document.getElementById(b).getBoundingClientRect();
+
+    return x.right > y.left &&
+           x.left < y.right &&
+           x.bottom > y.top &&
+           x.top < y.bottom;
 }
 
 function myAutoRight() {
- myStop();
- myTimer=setInterval(function() {
-   let mario=document.getElementById('myImg01');
-   let game=document.getElementById('game');
-   let x=parseInt(mario.style.left)+myHorizontalSpeed;
+    myStop();
 
-   if(x>game.clientWidth-75 || x<0) myHorizontalSpeed=-myHorizontalSpeed;
-   mario.style.left=x+'px';
-   myCheckHit();
- },50);
+    myTimer = setInterval(function() {
+        let player = document.getElementById('myImg01');
+        let game = document.getElementById('game');
+
+        let x = parseInt(player.style.left) + myHorizontalSpeed;
+
+        if (x > game.clientWidth - 90 || x < 0) {
+            myHorizontalSpeed = -myHorizontalSpeed;
+        }
+
+        x = parseInt(player.style.left) + myHorizontalSpeed;
+        player.style.left = x + 'px';
+
+        myCheckHit();
+    }, 50);
 }
 
 function myAutoDown() {
- myStop();
- myTimer=setInterval(function() {
-   let mario=document.getElementById('myImg01');
-   let game=document.getElementById('game');
-   let y=parseInt(mario.style.top)+myVerticalSpeed;
+    myStop();
 
-   if(y>game.clientHeight-75 || y<0) myVerticalSpeed=-myVerticalSpeed;
-   mario.style.top=y+'px';
-   myCheckHit();
- },50);
+    myTimer = setInterval(function() {
+        let player = document.getElementById('myImg01');
+        let game = document.getElementById('game');
+
+        let y = parseInt(player.style.top) + myVerticalSpeed;
+
+        if (y > game.clientHeight - 80 || y < 0) {
+            myVerticalSpeed = -myVerticalSpeed;
+        }
+
+        y = parseInt(player.style.top) + myVerticalSpeed;
+        player.style.top = y + 'px';
+
+        myCheckHit();
+    }, 50);
 }
 
 function myCheckHit() {
- if(myHitOther(document.getElementById('myImg01'),document.getElementById('myImg02'))) {
-   myStop();
-   alert('The Goomba got Mario!');
-   myRestart();
- }
+    if (myHitOther('myImg01','myImg02') ||
+        myHitOther('myImg01','myFlag')) {
+        myStop();
+        alert('You win!');
+        myRestart();
+    }
 }
 
 function myStop() {
- clearInterval(myTimer);
+    clearInterval(myTimer);
 }
 
 function myRestart() {
- myStop();
- document.getElementById('myImg01').style.left='20px';
- document.getElementById('myImg01').style.top='190px';
- myHorizontalSpeed=5;
- myVerticalSpeed=5;
+    myStop();
+
+    document.getElementById('myImg01').style.left = '20px';
+    document.getElementById('myImg01').style.top = '190px';
+
+    myHorizontalSpeed = 5;
+    myVerticalSpeed = 5;
 }
+
 </script>
+
 </body>
 </html>
