@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html>
 <head>
@@ -6,130 +6,136 @@
 
 <style>
 body {
-    background:linear-gradient(135deg,#101030,#003344);
-    color:white;
-    font-family:Arial;
-    text-align:center;
+    background: linear-gradient(135deg,#101030,#003344);
+    color: white;
+    font-family: Arial;
+    text-align: center;
 }
+
 h1 {
-    color:#00ffcc;
-    text-shadow:0 0 15px cyan;
+    color: #00ffcc;
+    text-shadow: 0 0 15px cyan;
 }
+
+#timer {
+    color: yellow;
+    font-size: 40px;
+    text-shadow: 0 0 15px yellow;
+}
+
 canvas {
-    width:95%;
-    max-width:800px;
-    background:#bd753b;
-    border:3px solid #00ffcc;
-    border-radius:12px;
-    touch-action:none;
+    width: 95%;
+    max-width: 800px;
+    background: #bd753b;
+    border: 3px solid #00ffcc;
+    border-radius: 12px;
+    touch-action: manipulation;
 }
+
 button {
-    padding:12px 25px;
-    background:#00ffcc;
-    border:0;
-    border-radius:10px;
-    font-weight:bold;
-    cursor:pointer;
-    margin:5px;
-}
-#power {
-    color:#ffff00;
-    text-shadow:0 0 12px yellow;
+    padding: 12px 25px;
+    background: #00ffcc;
+    border: 0;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    margin: 8px;
+    font-size: 16px;
 }
 </style>
 </head>
 
 <body>
 
-<h1>🏀 Mio Basketball Stars</h1>
+<h1>🏀 MIO TAP TAP SHOTS</h1>
+
+<h2>TIME LEFT</h2>
+<div id="timer">5</div>
 
 <h3>
 Score: <span id="score">0</span> |
-Time: <span id="time">60</span> |
 Best: <span id="best">0</span>
 </h3>
 
-<h2 id="power">POWER SHOTS: 0 / 3</h2>
-
 <canvas id="game" width="800" height="400"></canvas>
 
-<p id="message">Score 3 baskets in a row to unlock POWER SHOT!</p>
+<h2 id="message">Press Start to Play!</h2>
 
-<button onclick="startGame()">Start Game</button>
-<button onclick="startGame()">Restart</button>
+<button onclick="startGame()">START GAME</button>
+<button onclick="startGame()">RESTART</button>
 
-<p>Drag backwards from the ball and release to shoot!</p>
+<p>👆 TAP or CLICK to shoot!</p>
 
 <script>
 
-const c=document.getElementById("game");
-const ctx=c.getContext("2d");
+const c = document.getElementById("game");
+const ctx = c.getContext("2d");
 
-let score=0,time=60,playing=false;
-let best=Number(localStorage.getItem("basketBest"))||0;
-let streak=0,power=false;
+let score = 0;
+let time = 5;
+let playing = false;
+let best = Number(localStorage.getItem("tapBest")) || 0;
 
-let ball={x:120,y:320,vx:0,vy:0};
+let ball = {x:150,y:330,vx:0,vy:0};
 
-let dragging=false,dx=0,dy=0,timer;
+let hoopX = 650;
+let hoopY = 160;
 
-document.getElementById("best").textContent=best;
+let timer;
+let shotActive = false;
+
+document.getElementById("best").textContent = best;
 
 // Draw game
-function draw(){
+function draw() {
 
     ctx.clearRect(0,0,800,400);
 
-    ctx.fillStyle="#bd753b";
+    ctx.fillStyle = "#bd753b";
     ctx.fillRect(0,0,800,400);
 
-    // Court
-    ctx.strokeStyle="white";
-    ctx.lineWidth=3;
+    // Floor
+    ctx.fillStyle = "#75401f";
+    ctx.fillRect(0,370,800,30);
+
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(0,370);
     ctx.lineTo(800,370);
     ctx.stroke();
 
     // Backboard
-    ctx.fillStyle="white";
-    ctx.fillRect(735,90,10,100);
+    ctx.fillStyle = "white";
+    ctx.fillRect(hoopX+65,hoopY-65,10,100);
 
     // Hoop
-    ctx.strokeStyle="red";
-    ctx.lineWidth=6;
+    ctx.strokeStyle = "red";
+    ctx.lineWidth = 7;
     ctx.beginPath();
-    ctx.moveTo(660,180);
-    ctx.lineTo(740,180);
+    ctx.moveTo(hoopX-15,hoopY);
+    ctx.lineTo(hoopX+70,hoopY);
     ctx.stroke();
 
     // Net
-    ctx.strokeStyle="white";
-    ctx.lineWidth=2;
+    ctx.strokeStyle = "white";
+    ctx.lineWidth = 2;
 
-    for(let i=0;i<6;i++){
+    for(let i=0;i<6;i++) {
         ctx.beginPath();
-        ctx.moveTo(665+i*14,180);
-        ctx.lineTo(680+i*9,215);
+        ctx.moveTo(hoopX-10+i*15,hoopY);
+        ctx.lineTo(hoopX+i*12,hoopY+35);
         ctx.stroke();
     }
 
     // Basketball
-    ctx.save();
-
-    if(power){
-        ctx.shadowBlur=30;
-        ctx.shadowColor="yellow";
-    }
-
-    ctx.fillStyle=power?"#ffff00":"#ff8c00";
-
+    ctx.fillStyle = "#ff8c00";
     ctx.beginPath();
     ctx.arc(ball.x,ball.y,16,0,Math.PI*2);
     ctx.fill();
 
-    ctx.strokeStyle="#4a2000";
-    ctx.lineWidth=2;
+    ctx.strokeStyle = "#492000";
+    ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.beginPath();
@@ -139,220 +145,144 @@ function draw(){
     ctx.lineTo(ball.x,ball.y+15);
     ctx.stroke();
 
-    ctx.restore();
-
-    // Shooting line
-    if(dragging){
-        ctx.strokeStyle="cyan";
-        ctx.setLineDash([6,6]);
-        ctx.beginPath();
-        ctx.moveTo(ball.x,ball.y);
-        ctx.lineTo(dx,dy);
-        ctx.stroke();
-        ctx.setLineDash([]);
-    }
-}
-
-// Update scoreboard
-function updateText(){
-
-    document.getElementById("score").textContent=score;
-    document.getElementById("time").textContent=time;
-    document.getElementById("best").textContent=best;
-
-    document.getElementById("power").textContent=
-        power?"⚡ POWER SHOT READY! ⚡":"POWER SHOTS: "+streak+" / 3";
 }
 
 // Start game
-function startGame(){
+function startGame() {
 
     clearInterval(timer);
 
-    score=0;
-    time=60;
-    streak=0;
-    power=false;
-    playing=true;
+    score = 0;
+    time = 5;
+    playing = true;
+    shotActive = false;
+
+    hoopX = 650;
+    hoopY = 160;
 
     resetBall();
     updateText();
 
-    document.getElementById("message").textContent="Let's play!";
+    document.getElementById("message").textContent =
+        "Quick! Score before time runs out!";
 
-    timer=setInterval(()=>{
+    timer = setInterval(function() {
+
+        if(!playing) return;
 
         time--;
         updateText();
 
-        if(time<=0){
+        if(time <= 0) {
 
-            playing=false;
+            playing = false;
             clearInterval(timer);
 
-            document.getElementById("message").textContent=
-                "🏆 GAME OVER! Final score: "+score;
+            document.getElementById("message").textContent =
+                "🏆 GAME OVER! FINAL SCORE: " + score;
+
+            time = 0;
+            updateText();
         }
 
     },1000);
 }
 
-// Reset basketball
-function resetBall(){
+// Reset ball
+function resetBall() {
 
-    ball={x:120,y:320,vx:0,vy:0};
-    dragging=false;
-}
-
-// Mouse and touch position
-function position(e){
-
-    let r=c.getBoundingClientRect();
-
-    return {
-        x:(e.clientX-r.left)*800/r.width,
-        y:(e.clientY-r.top)*400/r.height
+    ball = {
+        x:150,
+        y:330,
+        vx:0,
+        vy:0
     };
+
+    shotActive = false;
 }
 
-// Start dragging
-c.addEventListener("pointerdown",e=>{
+// Tap to shoot
+c.addEventListener("pointerdown",function() {
 
-    if(!playing||ball.vx||ball.vy)return;
+    if(!playing || shotActive) return;
 
-    let p=position(e);
+    shotActive = true;
 
-    if(Math.hypot(p.x-ball.x,p.y-ball.y)<40){
+    ball.vx = 8;
+    ball.vy = -15;
 
-        dragging=true;
-        dx=p.x;
-        dy=p.y;
-
-        c.setPointerCapture(e.pointerId);
-    }
+    document.getElementById("message").textContent =
+        "🏀 SHOOT!";
 });
 
-// Move dragging line
-c.addEventListener("pointermove",e=>{
+// Scoreboard
+function updateText() {
 
-    if(!dragging)return;
+    document.getElementById("score").textContent = score;
+    document.getElementById("best").textContent = best;
+    document.getElementById("timer").textContent = time;
 
-    let p=position(e);
-
-    dx=p.x;
-    dy=p.y;
-});
-
-// Shoot basketball
-c.addEventListener("pointerup",()=>{
-
-    if(!dragging)return;
-
-    ball.vx=Math.max(-20,Math.min(20,(ball.x-dx)*.35));
-    ball.vy=Math.max(-20,Math.min(20,(ball.y-dy)*.35));
-
-    dragging=false;
-});
+    document.getElementById("timer").style.color =
+        time <= 2 ? "red" : "yellow";
+}
 
 // Game physics
-function update(){
+function update() {
 
-    if(playing&&(ball.vx||ball.vy)){
+    if(playing && shotActive) {
 
-        let oldY=ball.y;
+        let oldY = ball.y;
 
-        ball.x+=ball.vx;
-        ball.y+=ball.vy;
+        ball.x += ball.vx;
+        ball.y += ball.vy;
 
-        ball.vy+=.25;
-        ball.vx*=.995;
+        ball.vy += 0.3;
 
-        // Backboard collision
-        if(ball.x+16>=735 && ball.x<735 &&
-           ball.y+16>=90 && ball.y-16<=190 &&
-           ball.vx>0){
+        // Score basket
+        if(oldY < hoopY && ball.y >= hoopY &&
+           ball.x > hoopX-15 && ball.x < hoopX+70 &&
+           ball.vy > 0) {
 
-            ball.x=719;
-            ball.vx=-Math.abs(ball.vx)*.8;
+            score++;
 
-            document.getElementById("message").textContent=
-                "🏀 BOING! Hit the backboard!";
-        }
-
-        // Basket scored
-        if(oldY<180 && ball.y>=180 &&
-           ball.vy>0 && ball.x>660 && ball.x<740){
-
-            let points=ball.x<400?3:2;
-
-            if(power){
-
-                points*=2;
-                power=false;
-                streak=0;
-
-                document.getElementById("message").textContent=
-                    "⚡ POWER SHOT! DOUBLE POINTS!";
-
-            }else{
-
-                streak++;
-
-                document.getElementById("message").textContent=
-                    "🏀 NICE SHOT! +"+points;
-
-                if(streak>=3){
-
-                    power=true;
-                    streak=0;
-
-                    document.getElementById("message").textContent=
-                        "🔥 POWER SHOT UNLOCKED!";
-                }
+            if(score > best) {
+                best = score;
+                localStorage.setItem("tapBest",best);
             }
 
-            score+=points;
+            // RESET TIMER!
+            time = 5;
 
-            ball.vx=0;
-            ball.vy=0;
+            document.getElementById("message").textContent =
+                "🔥 NICE SHOT! +1 | TIME RESET!";
 
-            if(score>best){
+            // Move hoop
+            hoopX = 450 + Math.random()*250;
+            hoopY = 120 + Math.random()*100;
 
-                best=score;
-                localStorage.setItem("basketBest",best);
-            }
-
+            resetBall();
             updateText();
-
-            setTimeout(resetBall,700);
         }
 
-        // Floor bounce
-        if(ball.y>354){
+        // Missed shot
+        if(ball.y > 390 || ball.x > 830 || ball.x < -30) {
 
-            ball.y=354;
-            ball.vy*=-.6;
-            ball.vx*=.8;
+            document.getElementById("message").textContent =
+                "❌ MISSED! SHOOT AGAIN!";
 
-            if(Math.abs(ball.vy)<2){
-                resetBall();
-            }
-        }
-
-        // Remove ball if it leaves screen
-        if(ball.x<-30||ball.x>830||ball.y>450){
             resetBall();
         }
     }
 
     draw();
-
     requestAnimationFrame(update);
 }
 
+updateText();
 update();
 
 </script>
 
 </body>
 </html>
+```
