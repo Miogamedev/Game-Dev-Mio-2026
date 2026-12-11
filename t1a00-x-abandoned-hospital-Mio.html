@@ -1,12 +1,8 @@
-**Filename: `t1a00-x-abandoned-hospital-Mio.html`**
-
-Save this as one HTML file in your GitHub repository.
-
 ```html
 <!DOCTYPE html>
 <html>
 <head>
-<title>THE ABANDONED - Mio</title>
+<title>Abandoned Hospital - Mio</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <style>
@@ -15,862 +11,663 @@ Save this as one HTML file in your GitHub repository.
 body {
     margin: 0;
     overflow: hidden;
-    background: #050505;
+    background: black;
     color: white;
     font-family: Arial;
 }
 
 #game {
-    position: fixed;
-    inset: 0;
+    display: block;
+    width: 100vw;
+    height: 100vh;
 }
 
 #hud {
-    position: absolute;
-    top: 12px;
-    left: 0;
-    width: 100%;
-    text-align: center;
-    pointer-events: none;
-    text-shadow: 0 2px 5px black;
-}
-
-h1 {
-    color: #ff3333;
-    text-shadow: 0 0 12px red;
-    margin: 5px;
-}
-
-#stats {
-    font-size: 17px;
-    font-weight: bold;
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 5;
+    background: #000b;
+    padding: 12px;
+    border: 1px solid red;
+    border-radius: 8px;
     line-height: 1.8;
 }
 
-#message {
-    color: #ffcc66;
-    font-weight: bold;
-}
-
 #crosshair {
-    position: absolute;
+    position: fixed;
     top: 50%;
     left: 50%;
     transform: translate(-50%,-50%);
-    font-size: 28px;
+    color: white;
+    font-size: 25px;
+    pointer-events: none;
+    z-index: 5;
+}
+
+#message {
+    position: fixed;
+    bottom: 85px;
+    width: 100%;
+    text-align: center;
     color: #ff4444;
+    font-size: 20px;
+    text-shadow: 0 0 10px red;
     pointer-events: none;
+    z-index: 5;
 }
 
-#blaster {
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 90px;
-    height: 115px;
-    background: linear-gradient(90deg,#222,#777,#222);
-    clip-path: polygon(35% 0,65% 0,75% 35%,100% 100%,0 100%,25% 35%);
-    border: 2px solid #aaa;
-    pointer-events: none;
-}
-
-#blaster:after {
-    content: "";
-    position: absolute;
-    top: 12px;
-    left: 36px;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: #00eeff;
-    box-shadow: 0 0 15px #00eeff;
-}
-
-#overlay {
-    position: absolute;
+#startScreen, #endScreen {
+    position: fixed;
     inset: 0;
-    background: rgba(0,0,0,.92);
+    background: #050505ee;
     display: flex;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
     text-align: center;
+    z-index: 10;
     padding: 20px;
 }
 
-#panel {
-    max-width: 550px;
-    border: 2px solid #9b2222;
-    border-radius: 15px;
-    padding: 25px;
-    background: #151010;
-    box-shadow: 0 0 30px #700;
-}
-
-#panel h1 {
-    font-size: 32px;
-}
-
-#panel p {
-    line-height: 1.6;
+h1 {
+    color: red;
+    text-shadow: 0 0 15px red;
 }
 
 button {
-    border: 2px solid #ff5555;
-    border-radius: 8px;
-    padding: 13px 22px;
-    background: #8c1717;
+    background: #880000;
     color: white;
-    font-weight: bold;
-    font-size: 16px;
+    border: 2px solid red;
+    padding: 14px 25px;
+    margin: 8px;
+    font-size: 17px;
     cursor: pointer;
-    margin: 5px;
+    border-radius: 8px;
 }
 
 button:hover {
-    background: #c22;
+    background: red;
 }
 
-#mobile {
-    position: absolute;
-    bottom: 12px;
-    left: 10px;
+#mobileControls {
+    position: fixed;
+    bottom: 10px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+    z-index: 6;
+    pointer-events: none;
+}
+
+#mobileControls button {
+    pointer-events: auto;
+    padding: 15px;
+    opacity: 0.8;
+}
+
+#endScreen {
     display: none;
-}
-
-#mobile button {
-    padding: 12px;
-    margin: 2px;
-}
-
-@media (pointer: coarse) {
-    #mobile { display: block; }
 }
 </style>
 </head>
 
 <body>
 
-<div id="game"></div>
-
 <div id="hud">
-    <h1>THE ABANDONED</h1>
-    <div id="stats">
-        ❤️ Health: <span id="health">100</span>
-        &nbsp; | &nbsp;
-        👹 Monsters: <span id="monsters">4</span>
-        &nbsp; | &nbsp;
-        🔑 Keys: <span id="keys">0</span>/3
-    </div>
-    <div id="message">Find the keys and escape!</div>
+    ❤️ Health: <span id="health">100</span><br>
+    🔑 Keys: <span id="keys">0</span>/3<br>
+    👾 Monsters: <span id="monsters">4</span><br>
+    ⚡ Energy: <span id="ammo">∞</span>
 </div>
 
 <div id="crosshair">+</div>
-<div id="blaster"></div>
+<div id="message">Find 3 keys and escape!</div>
 
-<div id="mobile">
-    <button onclick="moveMobile(0,-1)">▲</button><br>
-    <button onclick="moveMobile(-1,0)">◀</button>
-    <button onclick="moveMobile(0,1)">▼</button>
-    <button onclick="moveMobile(1,0)">▶</button>
-    <button onclick="shoot()">FIRE</button>
+<div id="startScreen">
+    <h1>🏥 THE ABANDONED HOSPITAL</h1>
+    <p>You are trapped inside an abandoned hospital.</p>
+    <p>Find all 3 keys and reach the EXIT.</p>
+    <p>Watch out for the monsters!</p>
+    <p>
+        WASD = Move<br>
+        Mouse = Look around<br>
+        Click or SPACE = Shoot energy blast<br>
+        SHIFT = Run
+    </p>
+    <button onclick="startGame()">START GAME</button>
 </div>
 
-<div id="overlay">
-    <div id="panel">
-        <h1>🏥 THE ABANDONED</h1>
-        <h2>HOSPITAL NIGHTMARE</h2>
-        <p>
-            You are trapped inside an old abandoned hospital.
-            Monsters are wandering the hallways.
-            Find all three keys and reach the exit!
-        </p>
-        <p>
-            <b>WASD</b> - Move<br>
-            <b>Mouse</b> - Look around<br>
-            <b>Click</b> - Fire energy blaster<br>
-            <b>F</b> - Flashlight on/off<br>
-            <b>Shift</b> - Run
-        </p>
-        <button onclick="startGame()">ENTER HOSPITAL</button>
+<div id="endScreen">
+    <h1 id="endTitle">GAME OVER</h1>
+    <p id="endText"></p>
+    <button onclick="location.reload()">PLAY AGAIN</button>
+</div>
+
+<div id="mobileControls">
+    <div>
+        <button onclick="moveMobile('forward')">▲</button><br>
+        <button onclick="moveMobile('left')">◀</button>
+        <button onclick="moveMobile('back')">▼</button>
+        <button onclick="moveMobile('right')">▶</button>
+    </div>
+    <div>
+        <button onclick="shoot()">⚡ SHOOT</button>
     </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<canvas id="game"></canvas>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/128/three.min.js"></script>
 
 <script>
+if (!window.THREE) {
+    document.getElementById("startScreen").innerHTML =
+        "<h1>Game could not load</h1><p>Please check your internet connection and refresh the page.</p>";
+}
 
-// ==========================
-// GAME SETUP
-// ==========================
+let scene, camera, renderer;
+let started = false;
+let gameOver = false;
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x08090c);
-scene.fog = new THREE.Fog(0x08090c, 8, 34);
+let health = 100;
+let keysFound = 0;
+let monsters = [];
+let keys = [];
+let walls = [];
 
-const camera = new THREE.PerspectiveCamera(
-    75,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    100
-);
+let raycaster = new THREE.Raycaster();
+let clock = new THREE.Clock();
 
-camera.position.set(0,1.7,9);
+let moveForward = false;
+let moveBack = false;
+let moveLeft = false;
+let moveRight = false;
 
-const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(window.innerWidth,window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-document.getElementById("game").appendChild(renderer.domElement);
+const held = {};
 
-// LIGHTS
-
-scene.add(new THREE.HemisphereLight(0x667080,0x111111,0.35));
-
-const mainLight = new THREE.PointLight(0xffd5a0,0.7,22);
-mainLight.position.set(0,4,-5);
-scene.add(mainLight);
-
-// FLASHLIGHT
-
-const flashlight = new THREE.SpotLight(
-    0xffffff, 4, 24, Math.PI/7, 0.4, 1
-);
-
-flashlight.position.set(0,1.6,0);
-camera.add(flashlight);
-flashlight.target.position.set(0,0,-5);
-camera.add(flashlight.target);
-scene.add(camera);
-
-let flashlightOn = true;
-
-// MATERIALS
-
-const floorMat = new THREE.MeshStandardMaterial({
-    color:0x353535,
-    roughness:0.95
-});
-
-const wallMat = new THREE.MeshStandardMaterial({
-    color:0x77736b,
-    roughness:1
-});
-
-const darkMat = new THREE.MeshStandardMaterial({
-    color:0x242424
-});
-
-const whiteMat = new THREE.MeshStandardMaterial({
-    color:0xbab5a7
-});
-
-const redMat = new THREE.MeshStandardMaterial({
-    color:0x550d0d
-});
-
-// ==========================
-// HOSPITAL BUILDING
-// ==========================
-
-function makeBox(x,y,z,w,h,d,mat,collide=true) {
-    const obj = new THREE.Mesh(
+function makeBox(x,y,z,w,h,d,color) {
+    let mesh = new THREE.Mesh(
         new THREE.BoxGeometry(w,h,d),
-        mat
+        new THREE.MeshStandardMaterial({color:color})
     );
 
-    obj.position.set(x,y,z);
-    obj.castShadow = true;
-    obj.receiveShadow = true;
-    scene.add(obj);
+    mesh.position.set(x,y,z);
+    scene.add(mesh);
+    return mesh;
+}
 
-    if(collide) {
-        obstacles.push({
-            minX:x-w/2,
-            maxX:x+w/2,
-            minZ:z-d/2,
-            maxZ:z+d/2
-        });
+function buildHospital() {
+    // Floor and ceiling
+    makeBox(0,-0.25,0,60,0.5,60,0x292929);
+    makeBox(0,5,0,60,0.4,60,0x171717);
+
+    // Outside walls
+    makeBox(0,2.5,-30,60,5,1,0x454545);
+    makeBox(0,2.5,30,60,5,1,0x454545);
+    makeBox(-30,2.5,0,1,5,60,0x454545);
+    makeBox(30,2.5,0,1,5,60,0x454545);
+
+    // Hospital room dividers with openings
+    makeBox(-10,2.5,-10,1,5,18,0x383838);
+    makeBox(10,2.5,-10,1,5,18,0x383838);
+    makeBox(0,2.5,12,20,5,1,0x383838);
+
+    // Room lights
+    for (let z = -24; z <= 24; z += 12) {
+        let light = new THREE.PointLight(0x777788,0.6,13);
+        light.position.set(0,4,z);
+        scene.add(light);
     }
 
-    return obj;
-}
+    // Beds
+    for (let i = 0; i < 5; i++) {
+        let x = (i % 2 === 0) ? -19 : 19;
+        let z = -18 + i * 8;
 
-const obstacles = [];
-
-// Main floor
-makeBox(0,-0.3,-10,24,0.5,48,floorMat,false);
-
-// Ceiling
-makeBox(0,5,-10,24,0.5,48,darkMat,false);
-
-// Outside walls
-makeBox(-12,2,-10,0.5,4,48,wallMat);
-makeBox(12,2,-10,0.5,4,48,wallMat);
-makeBox(0,2,-34,24,4,0.5,wallMat);
-makeBox(0,2,14,24,4,0.5,wallMat);
-
-// Corridor walls with openings into rooms
-// Left side
-makeBox(-5.5,2,5,0.5,4,18,wallMat);
-makeBox(-5.5,2,-12,0.5,4,8,wallMat);
-makeBox(-5.5,2,-25,0.5,4,12,wallMat);
-
-// Right side
-makeBox(5.5,2,5,0.5,4,18,wallMat);
-makeBox(5.5,2,-12,0.5,4,8,wallMat);
-makeBox(5.5,2,-25,0.5,4,12,wallMat);
-
-// Room dividers
-makeBox(-8.5,2,0,6,4,0.4,wallMat);
-makeBox(-8.5,2,-9,6,4,0.4,wallMat);
-makeBox(-8.5,2,-19,6,4,0.4,wallMat);
-
-makeBox(8.5,2,0,6,4,0.4,wallMat);
-makeBox(8.5,2,-9,6,4,0.4,wallMat);
-makeBox(8.5,2,-19,6,4,0.4,wallMat);
-
-// Hospital room floors
-for(let side of [-1,1]) {
-    for(let z of [-4,-14,-24]) {
-        makeBox(side*8.5,-0.02,z,6,0.08,9,darkMat,false);
+        makeBox(x,0.65,z,4,0.6,6,0x555555);
+        makeBox(x,1.1,z-1.8,3.7,0.3,2,0x999999);
+        makeBox(x,1.1,z+1.8,3.7,0.3,1.5,0x444444);
     }
+
+    // Tables and abandoned equipment
+    makeBox(-17,0.8,5,3,1.5,2,0x555555);
+    makeBox(17,0.8,5,3,1.5,2,0x555555);
+    makeBox(-17,0.7,-25,3,1.3,2,0x444444);
+    makeBox(17,0.7,-25,3,1.3,2,0x444444);
+
+    // Exit door
+    makeBox(0,2,-28.9,5,4,0.3,0x551111);
+
+    // Signs
+    makeSign("EXIT",0,4,-28.5,0xff2222);
+    makeSign("WARD 1",-18,3,-12,0xffffff);
+    makeSign("WARD 2",18,3,-12,0xffffff);
 }
 
-// ==========================
-// HOSPITAL DETAILS
-// ==========================
-
-// Ceiling lights
-for(let z of [8,0,-8,-16,-24,-31]) {
-    const lamp = new THREE.Mesh(
-        new THREE.BoxGeometry(1.5,0.12,0.5),
-        new THREE.MeshStandardMaterial({
-            color:0xaaa999,
-            emissive:0x665533,
-            emissiveIntensity:0.5
-        })
-    );
-
-    lamp.position.set(0,4.65,z);
-    scene.add(lamp);
-
-    const light = new THREE.PointLight(0xffd9a0,0.7,9);
-    light.position.set(0,4,z);
-    scene.add(light);
-}
-
-// Beds
-function makeBed(x,z) {
-    makeBox(x,0.65,z,2.5,0.35,4,0x777777,false);
-    makeBox(x,0.95,z+1.1,2.4,0.2,1.3,0xc9c9c9,false);
-    makeBox(x,0.35,z,0.12,0.7,0.12,0x555555,false);
-    makeBox(x+1,0.35,z,0.12,0.7,0.12,0x555555,false);
-}
-
-makeBed(-8.5,-4);
-makeBed(8.5,-14);
-makeBed(-8.5,-24);
-
-// Cabinets
-for(let z of [-3,-13,-23]) {
-    makeBox(-10,1,z,1.2,2,1,0x48443e,false);
-    makeBox(10,1,z-2,1.2,2,1,0x48443e,false);
-}
-
-// Doors and signs
-function sign(text,x,z) {
-    const canvas = document.createElement("canvas");
+function makeSign(words,x,y,z,color) {
+    let canvas = document.createElement("canvas");
     canvas.width = 512;
     canvas.height = 128;
 
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#252525";
+    let ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#111111";
     ctx.fillRect(0,0,512,128);
-    ctx.fillStyle = "#e2d5b5";
-    ctx.font = "bold 52px Arial";
+    ctx.fillStyle = "#" + color.toString(16).padStart(6,"0");
+    ctx.font = "bold 65px Arial";
     ctx.textAlign = "center";
-    ctx.fillText(text,256,82);
+    ctx.fillText(words,256,85);
 
-    const texture = new THREE.CanvasTexture(canvas);
-
-    const board = new THREE.Mesh(
-        new THREE.PlaneGeometry(3,0.75),
+    let texture = new THREE.CanvasTexture(canvas);
+    let sign = new THREE.Mesh(
+        new THREE.PlaneGeometry(5,1.25),
         new THREE.MeshBasicMaterial({map:texture})
     );
 
-    board.position.set(x,3,z);
-    scene.add(board);
+    sign.position.set(x,y,z);
+    scene.add(sign);
 }
 
-sign("PATIENT WARD",0,-2);
-sign("EXIT",0,-32);
+function makeKey(x,z) {
+    let group = new THREE.Group();
 
-// ==========================
-// KEYS
-// ==========================
-
-let keysFound = 0;
-let keyObjects = [];
-
-function createKey(x,z) {
-    const group = new THREE.Group();
-
-    const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(0.2,0.06,8,18),
+    let ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.3,0.08,8,20),
         new THREE.MeshStandardMaterial({
-            color:0xffcc00,
-            emissive:0x996600
+            color:0xffff00,
+            emissive:0x777700
         })
     );
 
-    ring.position.y = 0.25;
+    let stem = new THREE.Mesh(
+        new THREE.BoxGeometry(0.65,0.1,0.1),
+        new THREE.MeshStandardMaterial({
+            color:0xffff00,
+            emissive:0x777700
+        })
+    );
+
+    stem.position.x = 0.4;
     group.add(ring);
+    group.add(stem);
+    group.position.set(x,0.8,z);
 
-    const stem = new THREE.Mesh(
-        new THREE.BoxGeometry(0.08,0.5,0.08),
+    scene.add(group);
+    keys.push(group);
+}
+
+function makeMonster(x,z) {
+    let group = new THREE.Group();
+
+    // Body: sphere geometry works with Three.js r128
+    let body = new THREE.Mesh(
+        new THREE.SphereGeometry(0.5,16,12),
         new THREE.MeshStandardMaterial({
-            color:0xffcc00,
-            emissive:0x996600
+            color:0x315c38,
+            roughness:1
         })
     );
 
-    stem.position.y = -0.05;
-    group.add(stem);
+    body.scale.set(0.75,1.4,0.55);
+    body.position.y = 1;
 
-    group.position.set(x,1,z);
-    scene.add(group);
-
-    keyObjects.push(group);
-}
-
-createKey(-8.5,1);
-createKey(8.5,-13);
-createKey(-8.5,-23);
-
-// ==========================
-// MONSTERS
-// ==========================
-
-let monsters = [];
-
-function createMonster(x,z) {
-    const group = new THREE.Group();
-
-    const skin = new THREE.MeshStandardMaterial({
-        color:0x393d39,
-        roughness:1
-    });
-
-    const body = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.42,0.9,4,8),
-        skin
+    let head = new THREE.Mesh(
+        new THREE.SphereGeometry(0.4,16,12),
+        new THREE.MeshStandardMaterial({color:0x496d42})
     );
 
-    body.position.y = 1.1;
+    head.position.y = 2.05;
+
+    let eyeMaterial = new THREE.MeshBasicMaterial({color:0xff0000});
+
+    let eye1 = new THREE.Mesh(
+        new THREE.SphereGeometry(0.07,8,8),
+        eyeMaterial
+    );
+
+    let eye2 = eye1.clone();
+    eye1.position.set(-0.15,2.12,0.34);
+    eye2.position.set(0.15,2.12,0.34);
+
     group.add(body);
-
-    const head = new THREE.Mesh(
-        new THREE.SphereGeometry(0.38,16,16),
-        skin
-    );
-
-    head.position.y = 1.95;
     group.add(head);
-
-    const eyeMat = new THREE.MeshBasicMaterial({
-        color:0xff2222
-    });
-
-    for(let side of [-1,1]) {
-        const eye = new THREE.Mesh(
-            new THREE.SphereGeometry(0.07,8,8),
-            eyeMat
-        );
-
-        eye.position.set(side*0.15,2,-0.3);
-        group.add(eye);
-    }
+    group.add(eye1);
+    group.add(eye2);
 
     group.position.set(x,0,z);
-    scene.add(group);
+    group.userData.health = 3;
+    group.userData.alive = true;
 
-    monsters.push({
-        mesh:group,
-        health:3,
-        alive:true,
-        speed:0.75 + Math.random()*0.25,
-        hitTime:0
-    });
+    scene.add(group);
+    monsters.push(group);
 }
 
-createMonster(-2,-7);
-createMonster(2,-17);
-createMonster(-8,-24);
-createMonster(1,-28);
+function setupGame() {
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x080808);
+    scene.fog = new THREE.Fog(0x080808,8,35);
 
-// ==========================
-// GAME VARIABLES
-// ==========================
+    camera = new THREE.PerspectiveCamera(
+        75,
+        window.innerWidth/window.innerHeight,
+        0.1,
+        100
+    );
 
-let health = 100;
-let running = false;
-let gameEnded = false;
-let score = 0;
+    camera.position.set(0,1.7,22);
 
-let yaw = 0;
-let pitch = 0;
+    renderer = new THREE.WebGLRenderer({
+        canvas:document.getElementById("game"),
+        antialias:true
+    });
 
-const keysDown = {};
+    renderer.setSize(window.innerWidth,window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
 
-const raycaster = new THREE.Raycaster();
-raycaster.far = 30;
+    scene.add(new THREE.HemisphereLight(0x777777,0x111111,0.45));
 
-const clock = new THREE.Clock();
+    let flashlight = new THREE.SpotLight(
+        0xffffff,3,25,Math.PI/5,0.4,1
+    );
 
-let damageCooldown = 0;
-let shootCooldown = 0;
+    camera.add(flashlight);
+    flashlight.position.set(0,0,0);
+    flashlight.target.position.set(0,0,-1);
+    camera.add(flashlight.target);
+    scene.add(camera);
 
-// ==========================
-// START GAME
-// ==========================
+    buildHospital();
+
+    makeKey(-20,-20);
+    makeKey(20,5);
+    makeKey(0,-22);
+
+    makeMonster(-18,-5);
+    makeMonster(18,-5);
+    makeMonster(-15,20);
+    makeMonster(15,20);
+
+    // Small energy blaster visible in front of camera
+    let blaster = new THREE.Mesh(
+        new THREE.BoxGeometry(0.25,0.2,0.6),
+        new THREE.MeshStandardMaterial({
+            color:0x222222,
+            emissive:0x0033aa
+        })
+    );
+
+    blaster.position.set(0.45,-0.35,-0.7);
+    camera.add(blaster);
+
+    animate();
+}
 
 function startGame() {
-    if(gameEnded) restartGame();
+    if (!window.THREE) return;
 
-    running = true;
-    document.getElementById("overlay").style.display = "none";
+    if (!renderer) {
+        try {
+            setupGame();
+        } catch(error) {
+            document.getElementById("startScreen").innerHTML =
+                "<h1>Could not start game</h1><p>" + error.message + "</p><button onclick='location.reload()'>RELOAD</button>";
+            return;
+        }
+    }
 
-    renderer.domElement.requestPointerLock();
+    started = true;
+    document.getElementById("startScreen").style.display = "none";
+
+    if (renderer.domElement.requestPointerLock) {
+        renderer.domElement.requestPointerLock();
+    }
 }
 
-document.addEventListener("pointerlockchange",function() {
-    if(document.pointerLockElement !== renderer.domElement && running) {
-        document.getElementById("message").innerText =
-            "Click the game to continue looking around.";
+document.addEventListener("keydown", function(e) {
+    held[e.code] = true;
+
+    if (e.code === "Space") {
+        e.preventDefault();
+        if (started) shoot();
     }
 });
 
-document.addEventListener("mousemove",function(e) {
-    if(document.pointerLockElement !== renderer.domElement || !running) return;
-
-    yaw -= e.movementX * 0.002;
-    pitch -= e.movementY * 0.002;
-
-    pitch = Math.max(-1.3,Math.min(1.3,pitch));
+document.addEventListener("keyup", function(e) {
+    held[e.code] = false;
 });
 
-// ==========================
-// MOVEMENT
-// ==========================
-
-document.addEventListener("keydown",function(e) {
-    keysDown[e.code] = true;
-
-    if(e.code === "KeyF") {
-        flashlightOn = !flashlightOn;
-        flashlight.visible = flashlightOn;
-    }
-});
-
-document.addEventListener("keyup",function(e) {
-    keysDown[e.code] = false;
-});
-
-function canMove(x,z) {
-    const radius = 0.35;
-
-    for(const wall of obstacles) {
-        if(
-            x+radius > wall.minX &&
-            x-radius < wall.maxX &&
-            z+radius > wall.minZ &&
-            z-radius < wall.maxZ
-        ) return false;
-    }
-
-    return true;
-}
-
-function movePlayer(delta) {
-    if(!running || gameEnded) return;
-
-    let speed = keysDown["ShiftLeft"] ? 6 : 3.5;
-
-    let forward = 0;
-    let sideways = 0;
-
-    if(keysDown["KeyW"]) forward++;
-    if(keysDown["KeyS"]) forward--;
-    if(keysDown["KeyA"]) sideways--;
-    if(keysDown["KeyD"]) sideways++;
-
-    const length = Math.hypot(forward,sideways);
-
-    if(length > 0) {
-        forward /= length;
-        sideways /= length;
-
-        const dx =
-            (-Math.sin(yaw)*forward + Math.cos(yaw)*sideways) *
-            speed * delta;
-
-        const dz =
-            (-Math.cos(yaw)*forward - Math.sin(yaw)*sideways) *
-            speed * delta;
-
-        const nextX = camera.position.x + dx;
-        const nextZ = camera.position.z + dz;
-
-        if(canMove(nextX,camera.position.z)) camera.position.x = nextX;
-        if(canMove(camera.position.x,nextZ)) camera.position.z = nextZ;
-    }
+document.addEventListener("mousemove", function(e) {
+    if (!started || document.pointerLockElement !== renderer.domElement) return;
 
     camera.rotation.order = "YXZ";
-    camera.rotation.y = yaw;
-    camera.rotation.x = pitch;
+    camera.rotation.y -= e.movementX * 0.002;
+    camera.rotation.x -= e.movementY * 0.002;
+
+    camera.rotation.x = Math.max(
+        -1.3,
+        Math.min(1.3,camera.rotation.x)
+    );
+});
+
+rendererPlaceholder();
+
+function rendererPlaceholder() {
+    // Keeps the page usable before the game is started.
 }
-
-// Mobile movement
-function moveMobile(side,forward) {
-    if(!running) return;
-
-    const speed = 1.5;
-
-    const dx =
-        (-Math.sin(yaw)*forward + Math.cos(yaw)*side)*speed;
-
-    const dz =
-        (-Math.cos(yaw)*forward - Math.sin(yaw)*side)*speed;
-
-    if(canMove(camera.position.x+dx,camera.position.z)) {
-        camera.position.x += dx;
-    }
-
-    if(canMove(camera.position.x,camera.position.z+dz)) {
-        camera.position.z += dz;
-    }
-}
-
-// ==========================
-// SHOOTING
-// ==========================
 
 function shoot() {
-    if(!running || gameEnded || shootCooldown > 0) return;
-
-    shootCooldown = 0.35;
-
-    const flash = new THREE.PointLight(0x00ccff,5,5);
-    flash.position.copy(camera.position);
-    scene.add(flash);
-
-    setTimeout(()=>scene.remove(flash),100);
+    if (!started || gameOver) return;
 
     raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
 
-    const targets = monsters
-        .filter(m=>m.alive)
-        .map(m=>m.mesh);
+    let targets = [];
 
-    const hits = raycaster.intersectObjects(targets,true);
+    monsters.forEach(m => {
+        if (m.userData.alive) targets.push(m);
+    });
 
-    if(hits.length > 0) {
-        let object = hits[0].object;
+    let hits = raycaster.intersectObjects(targets,true);
 
-        while(object.parent && !monsters.some(m=>m.mesh===object)) {
-            object = object.parent;
+    if (hits.length > 0 && hits[0].distance < 22) {
+        let monster = hits[0].object;
+
+        while (monster.parent && !monster.userData.alive) {
+            monster = monster.parent;
         }
 
-        const monster = monsters.find(m=>m.mesh===object);
+        if (monster.userData.alive) {
+            monster.userData.health--;
 
-        if(monster && monster.alive) {
-            monster.health--;
-
-            if(monster.health <= 0) {
-                monster.alive = false;
-                scene.remove(monster.mesh);
-                score += 100;
-
-                document.getElementById("message").innerText =
-                    "MONSTER DEFEATED! +100 POINTS";
-
-                updateHUD();
+            if (monster.userData.health <= 0) {
+                monster.userData.alive = false;
+                scene.remove(monster);
+                document.getElementById("monsters").innerText =
+                    monsters.filter(m => m.userData.alive).length;
+                showMessage("Monster defeated!");
             } else {
-                document.getElementById("message").innerText =
-                    "MONSTER HIT!";
+                showMessage("Monster hit!");
             }
         }
     }
 }
 
-renderer.domElement.addEventListener("click",function() {
-    if(!running || gameEnded) return;
+function showMessage(text) {
+    let message = document.getElementById("message");
+    message.innerText = text;
 
-    if(document.pointerLockElement !== renderer.domElement) {
-        renderer.domElement.requestPointerLock();
-    } else {
-        shoot();
+    setTimeout(function() {
+        if (message.innerText === text) {
+            message.innerText = "Find 3 keys and escape!";
+        }
+    },1200);
+}
+
+function moveMobile(direction) {
+    if (!started || gameOver) return;
+
+    let distance = 2;
+    let forward = new THREE.Vector3();
+    camera.getWorldDirection(forward);
+    forward.y = 0;
+    forward.normalize();
+
+    let right = new THREE.Vector3();
+    right.crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();
+
+    if (direction === "forward") camera.position.addScaledVector(forward,distance);
+    if (direction === "back") camera.position.addScaledVector(forward,-distance);
+    if (direction === "left") camera.position.addScaledVector(right,-distance);
+    if (direction === "right") camera.position.addScaledVector(right,distance);
+
+    keepInside();
+}
+
+function keepInside() {
+    camera.position.x = Math.max(-27,Math.min(27,camera.position.x));
+    camera.position.z = Math.max(-27,Math.min(27,camera.position.z));
+}
+
+function updatePlayer(delta) {
+    let speed = held["ShiftLeft"] ? 9 : 5;
+    let forward = new THREE.Vector3();
+
+    camera.getWorldDirection(forward);
+    forward.y = 0;
+    forward.normalize();
+
+    let right = new THREE.Vector3();
+    right.crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();
+
+    if (held["KeyW"] || held["ArrowUp"]) {
+        camera.position.addScaledVector(forward,speed*delta);
     }
-});
 
-// ==========================
-// MONSTER AI
-// ==========================
+    if (held["KeyS"] || held["ArrowDown"]) {
+        camera.position.addScaledVector(forward,-speed*delta);
+    }
+
+    if (held["KeyA"] || held["ArrowLeft"]) {
+        camera.position.addScaledVector(right,-speed*delta);
+    }
+
+    if (held["KeyD"] || held["ArrowRight"]) {
+        camera.position.addScaledVector(right,speed*delta);
+    }
+
+    keepInside();
+}
 
 function updateMonsters(delta) {
-    if(!running || gameEnded) return;
+    monsters.forEach(monster => {
+        if (!monster.userData.alive) return;
 
-    damageCooldown -= delta;
+        let dx = camera.position.x - monster.position.x;
+        let dz = camera.position.z - monster.position.z;
+        let distance = Math.sqrt(dx*dx + dz*dz);
 
-    monsters.forEach(monster=>{
-        if(!monster.alive) return;
+        if (distance > 1.5) {
+            monster.position.x += (dx/distance)*delta*1.3;
+            monster.position.z += (dz/distance)*delta*1.3;
+            monster.rotation.y = Math.atan2(dx,dz);
+        } else {
+            if (!monster.userData.lastAttack ||
+                Date.now()-monster.userData.lastAttack > 1000) {
 
-        const m = monster.mesh;
+                monster.userData.lastAttack = Date.now();
+                health = Math.max(0,health-10);
+                document.getElementById("health").innerText = health;
 
-        const dx = camera.position.x-m.position.x;
-        const dz = camera.position.z-m.position.z;
-        const distance = Math.hypot(dx,dz);
-
-        if(distance > 1.25) {
-            const speed = monster.speed * delta;
-
-            const nx = m.position.x + (dx/distance)*speed;
-            const nz = m.position.z + (dz/distance)*speed;
-
-            if(canMove(nx,m.position.z)) m.position.x = nx;
-            if(canMove(m.position.x,nz)) m.position.z = nz;
-        } else if(damageCooldown <= 0) {
-            health -= 10;
-            damageCooldown = 1;
-
-            document.getElementById("message").innerText =
-                "A MONSTER CAUGHT YOU!";
-
-            updateHUD();
-
-            if(health <= 0) endGame(false);
+                showMessage("A monster got close!");
+                if (health <= 0) endGame(false);
+            }
         }
-
-        m.lookAt(camera.position.x,0,camera.position.z);
     });
 }
 
-// ==========================
-// PICKUPS AND EXIT
-// ==========================
+function updateKeys() {
+    keys.forEach((key,index) => {
+        if (!key.visible) return;
 
-function checkKeys() {
-    keyObjects.forEach((key,index)=>{
-        if(!key.visible) return;
+        key.rotation.y += 0.03;
 
-        const distance = camera.position.distanceTo(key.position);
+        let distance = camera.position.distanceTo(key.position);
 
-        if(distance < 1.5) {
+        if (distance < 2) {
             key.visible = false;
             keysFound++;
 
-            document.getElementById("message").innerText =
-                "KEY FOUND! " + keysFound + " / 3";
+            document.getElementById("keys").innerText = keysFound;
+            showMessage("You found a key!");
 
-            updateHUD();
+            if (keysFound === 3) {
+                showMessage("All keys found! Reach the EXIT!");
+            }
         }
     });
+}
 
-    if(camera.position.z < -31 && Math.abs(camera.position.x)<2) {
-        if(keysFound >= 3) {
+function checkExit() {
+    if (camera.position.z < -26 && Math.abs(camera.position.x) < 4) {
+        if (keysFound >= 3) {
             endGame(true);
         } else {
-            document.getElementById("message").innerText =
-                "THE EXIT IS LOCKED! FIND ALL 3 KEYS!";
-            camera.position.z = -30;
+            showMessage("You need all 3 keys!");
+            camera.position.z = -25;
         }
     }
 }
 
-// ==========================
-// HUD
-// ==========================
-
-function updateHUD() {
-    document.getElementById("health").innerText = Math.max(0,health);
-    document.getElementById("keys").innerText = keysFound;
-    document.getElementById("monsters").innerText =
-        monsters.filter(m=>m.alive).length;
-}
-
-// ==========================
-// WIN / GAME OVER
-// ==========================
-
 function endGame(won) {
-    running = false;
-    gameEnded = true;
+    if (gameOver) return;
 
-    document.exitPointerLock();
+    gameOver = true;
+    started = false;
 
-    const panel = document.getElementById("panel");
+    document.exitPointerLock?.();
 
-    panel.innerHTML = won
-        ? `<h1>🏆 YOU ESCAPED!</h1>
-           <h2>THE HOSPITAL IS BEHIND YOU</h2>
-           <p>You found all the keys and escaped!</p>
-           <p>Final Score: ${score}</p>
-           <button onclick="restartGame()">PLAY AGAIN</button>`
-        : `<h1>GAME OVER</h1>
-           <h2>THE MONSTERS CAUGHT YOU</h2>
-           <p>Final Score: ${score}</p>
-           <button onclick="restartGame()">TRY AGAIN</button>`;
+    document.getElementById("endScreen").style.display = "flex";
 
-    document.getElementById("overlay").style.display = "flex";
+    if (won) {
+        document.getElementById("endTitle").innerText = "YOU ESCAPED!";
+        document.getElementById("endText").innerText =
+            "You found all 3 keys and escaped the abandoned hospital!";
+    } else {
+        document.getElementById("endTitle").innerText = "GAME OVER";
+        document.getElementById("endText").innerText =
+            "The monsters caught you. Try again!";
+    }
 }
-
-function restartGame() {
-    location.reload();
-}
-
-// ==========================
-// ANIMATION
-// ==========================
 
 function animate() {
     requestAnimationFrame(animate);
 
-    const delta = Math.min(clock.getDelta(),0.04);
+    let delta = Math.min(clock.getDelta(),0.05);
 
-    if(running && !gameEnded) {
-        shootCooldown -= delta;
-
-        movePlayer(delta);
+    if (started && !gameOver) {
+        updatePlayer(delta);
         updateMonsters(delta);
-        checkKeys();
-
-        keyObjects.forEach((key,i)=>{
-            if(key.visible) {
-                key.rotation.y += delta*1.5;
-                key.position.y = 1 + Math.sin(performance.now()*0.003+i)*0.15;
-            }
-        });
+        updateKeys();
+        checkExit();
     }
 
     renderer.render(scene,camera);
 }
 
-animate();
-
-// ==========================
-// RESIZE
-// ==========================
-
 window.addEventListener("resize",function() {
+    if (!camera || !renderer) return;
+
     camera.aspect = window.innerWidth/window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth,window.innerHeight);
 });
 
+document.addEventListener("mousedown",function(e) {
+    if (e.button === 0 && started) shoot();
+});
 </script>
+
 </body>
 </html>
 ```
-
