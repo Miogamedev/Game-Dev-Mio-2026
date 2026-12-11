@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html>
 <head>
@@ -9,7 +9,7 @@
 body {
     margin: 0;
     padding: 15px;
-    background: linear-gradient(135deg, #080820, #002b40);
+    background: linear-gradient(135deg,#080820,#002b40);
     color: white;
     font-family: Arial;
     text-align: center;
@@ -23,8 +23,8 @@ h1 {
 .score {
     font-size: 32px;
     color: cyan;
-    text-shadow: 0 0 12px cyan;
     margin: 15px;
+    text-shadow: 0 0 12px cyan;
 }
 
 canvas {
@@ -52,6 +52,10 @@ button {
     touch-action: none;
 }
 
+button:active {
+    background: white;
+}
+
 .controls {
     display: flex;
     justify-content: center;
@@ -67,8 +71,9 @@ button {
     min-width: 220px;
 }
 
-p {
-    color: #aafaff;
+#message {
+    color: yellow;
+    font-size: 22px;
 }
 </style>
 </head>
@@ -78,12 +83,21 @@ p {
 <h1>🏓 NEON PONG 🏓</h1>
 <p>⚡ MIO GAME DEV 2026 ⚡</p>
 
+<h2>CHOOSE GAME MODE</h2>
+
+<button onclick="chooseMode(1)">👤 1 PLAYER VS BOT</button>
+<button onclick="chooseMode(2)">👥 2 PLAYERS</button>
+
+<h2 id="mode">Choose a mode!</h2>
+
 <div class="score">
     <span id="score1">0</span> :
     <span id="score2">0</span>
 </div>
 
 <canvas id="game" width="800" height="450"></canvas>
+
+<h2 id="message">Choose a game mode to start!</h2>
 
 <p>First player to 5 points wins!</p>
 <p>Player 1: W / S | Player 2: UP / DOWN</p>
@@ -96,7 +110,7 @@ p {
         <button id="p1down">⬇ DOWN</button>
     </div>
 
-    <div class="player-controls">
+    <div class="player-controls" id="p2controls">
         <h3 style="color:#ff55ff;">🟣 PLAYER 2</h3>
         <button id="p2up">⬆ UP</button>
         <button id="p2down">⬇ DOWN</button>
@@ -107,40 +121,66 @@ p {
 <button onclick="restartGame()">🔄 RESTART GAME</button>
 
 <script>
+
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 
-const W = canvas.width;
-const H = canvas.height;
+const W = 800;
+const H = 450;
 const WIN_SCORE = 5;
 
 let player1, player2, ball;
-let score1, score2;
+let score1 = 0;
+let score2 = 0;
 let keys = {};
 let gameOver = false;
 let winner = "";
 let animationId;
-let countdown = 0;
-let countdownStart = 0;
 let counting = false;
+let countdownStart = 0;
+let gameMode = 0;
+
+function chooseMode(mode) {
+
+    gameMode = mode;
+
+    document.getElementById("mode").textContent =
+        mode === 1 ? "👤 PLAYER VS BOT" : "👥 TWO PLAYER MODE";
+
+    document.getElementById("p2controls").style.display =
+        mode === 1 ? "none" : "block";
+
+    document.getElementById("message").textContent =
+        mode === 1 ? "Beat the computer bot!" : "Player 1 vs Player 2!";
+
+    restartGame();
+}
 
 function restartGame() {
+
+    if (gameMode === 0) return;
+
     cancelAnimationFrame(animationId);
 
     player1 = {
-        x: 25, y: 175,
-        width: 15, height: 100,
+        x: 25,
+        y: 175,
+        width: 15,
+        height: 100,
         speed: 7
     };
 
     player2 = {
-        x: 760, y: 175,
-        width: 15, height: 100,
-        speed: 7
+        x: 760,
+        y: 175,
+        width: 15,
+        height: 100,
+        speed: 6
     };
 
     ball = {
-        x: 400, y: 225,
+        x: 400,
+        y: 225,
         size: 14,
         speedX: 5,
         speedY: 3
@@ -152,12 +192,15 @@ function restartGame() {
     winner = "";
     keys = {};
 
-    countdown = 5;
-    countdownStart = Date.now();
-    counting = true;
+    startCountdown();
 
     updateScore();
     gameLoop();
+}
+
+function startCountdown() {
+    counting = true;
+    countdownStart = Date.now();
 }
 
 function updateScore() {
@@ -166,20 +209,20 @@ function updateScore() {
 }
 
 function resetBall(direction) {
+
     ball.x = W / 2;
     ball.y = H / 2;
     ball.speedX = 5 * direction;
     ball.speedY = Math.random() * 4 - 2;
 
-    countdown = 3;
-    countdownStart = Date.now();
-    counting = true;
+    startCountdown();
 }
 
 document.addEventListener("keydown", e => {
+
     keys[e.code] = true;
 
-    if (["ArrowUp", "ArrowDown", "Space"].includes(e.code)) {
+    if (["ArrowUp","ArrowDown","Space"].includes(e.code)) {
         e.preventDefault();
     }
 });
@@ -192,10 +235,11 @@ window.addEventListener("blur", () => {
     keys = {};
 });
 
-function setupButton(id, key) {
+function setupButton(id,key) {
+
     const button = document.getElementById(id);
 
-    button.addEventListener("pointerdown", e => {
+    button.addEventListener("pointerdown",e => {
         e.preventDefault();
         keys[key] = true;
         button.setPointerCapture(e.pointerId);
@@ -205,96 +249,123 @@ function setupButton(id, key) {
         keys[key] = false;
     }
 
-    button.addEventListener("pointerup", release);
-    button.addEventListener("pointercancel", release);
-    button.addEventListener("lostpointercapture", release);
+    button.addEventListener("pointerup",release);
+    button.addEventListener("pointercancel",release);
+    button.addEventListener("lostpointercapture",release);
 }
 
-setupButton("p1up", "KeyW");
-setupButton("p1down", "KeyS");
-setupButton("p2up", "ArrowUp");
-setupButton("p2down", "ArrowDown");
+setupButton("p1up","KeyW");
+setupButton("p1down","KeyS");
+setupButton("p2up","ArrowUp");
+setupButton("p2down","ArrowDown");
 
 function drawBackground() {
+
     ctx.fillStyle = "#050515";
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0,0,W,H);
 
     ctx.save();
+
     ctx.strokeStyle = "#164466";
     ctx.lineWidth = 4;
-    ctx.setLineDash([12, 12]);
+    ctx.setLineDash([12,12]);
 
     ctx.beginPath();
-    ctx.moveTo(W / 2, 0);
-    ctx.lineTo(W / 2, H);
+    ctx.moveTo(W/2,0);
+    ctx.lineTo(W/2,H);
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(400, 225, 65, 0, Math.PI * 2);
+    ctx.arc(400,225,65,0,Math.PI*2);
     ctx.stroke();
 
     ctx.restore();
 }
 
 function drawPaddles() {
+
     ctx.save();
     ctx.shadowBlur = 20;
 
     ctx.shadowColor = "cyan";
     ctx.fillStyle = "cyan";
+
     ctx.fillRect(
-        player1.x, player1.y,
-        player1.width, player1.height
+        player1.x,player1.y,
+        player1.width,player1.height
     );
 
     ctx.shadowColor = "#ff33ff";
     ctx.fillStyle = "#ff33ff";
+
     ctx.fillRect(
-        player2.x, player2.y,
-        player2.width, player2.height
+        player2.x,player2.y,
+        player2.width,player2.height
     );
 
     ctx.restore();
 }
 
 function drawBall() {
+
     ctx.save();
+
     ctx.shadowColor = "white";
     ctx.shadowBlur = 25;
     ctx.fillStyle = "white";
 
     ctx.beginPath();
-    ctx.arc(
-        ball.x, ball.y,
-        ball.size / 2, 0, Math.PI * 2
-    );
+    ctx.arc(ball.x,ball.y,ball.size/2,0,Math.PI*2);
     ctx.fill();
 
     ctx.restore();
 }
 
 function movePlayers() {
+
+    // Player 1
     if (keys["KeyW"]) player1.y -= player1.speed;
     if (keys["KeyS"]) player1.y += player1.speed;
 
-    if (keys["ArrowUp"]) player2.y -= player2.speed;
-    if (keys["ArrowDown"]) player2.y += player2.speed;
+    // Player 2 controls
+    if (gameMode === 2) {
+
+        if (keys["ArrowUp"]) player2.y -= player2.speed;
+        if (keys["ArrowDown"]) player2.y += player2.speed;
+
+    } else {
+
+        // Computer bot follows the ball
+        let target = ball.y - player2.height / 2;
+
+        if (ball.x > 250) {
+
+            if (player2.y + player2.height/2 < ball.y - 10) {
+                player2.y += player2.speed;
+            }
+
+            if (player2.y + player2.height/2 > ball.y + 10) {
+                player2.y -= player2.speed;
+            }
+        }
+    }
 
     player1.y = Math.max(
-        0, Math.min(H - player1.height, player1.y)
+        0,Math.min(H-player1.height,player1.y)
     );
 
     player2.y = Math.max(
-        0, Math.min(H - player2.height, player2.y)
+        0,Math.min(H-player2.height,player2.y)
     );
 }
 
 function moveBall() {
-    if (counting) {
-        let elapsed = (Date.now() - countdownStart) / 1000;
-        countdown = Math.max(0, 5 - Math.floor(elapsed));
 
-        if (elapsed >= 5) {
+    if (counting) {
+
+        let elapsed = (Date.now()-countdownStart)/1000;
+
+        if (elapsed >= 3) {
             counting = false;
         } else {
             return;
@@ -304,10 +375,10 @@ function moveBall() {
     ball.x += ball.speedX;
     ball.y += ball.speedY;
 
-    // Bounce off top and bottom
+    // Top and bottom bounce
     if (
-        ball.y - ball.size / 2 <= 0 ||
-        ball.y + ball.size / 2 >= H
+        ball.y-ball.size/2 <= 0 ||
+        ball.y+ball.size/2 >= H
     ) {
         ball.speedY *= -1;
     }
@@ -315,46 +386,51 @@ function moveBall() {
     // Player 1 collision
     if (
         ball.speedX < 0 &&
-        ball.x - ball.size / 2 <= player1.x + player1.width &&
-        ball.x + ball.size / 2 >= player1.x &&
+        ball.x-ball.size/2 <= player1.x+player1.width &&
+        ball.x+ball.size/2 >= player1.x &&
         ball.y >= player1.y &&
-        ball.y <= player1.y + player1.height
+        ball.y <= player1.y+player1.height
     ) {
-        ball.speedX = Math.abs(ball.speedX) * 1.05;
+
+        ball.speedX = Math.abs(ball.speedX)*1.05;
 
         let hit =
-            (ball.y - (player1.y + player1.height / 2)) /
-            (player1.height / 2);
+            (ball.y-(player1.y+player1.height/2)) /
+            (player1.height/2);
 
-        ball.speedY = hit * 6;
-        ball.x = player1.x + player1.width + ball.size / 2;
+        ball.speedY = hit*6;
+
+        ball.x = player1.x+player1.width+ball.size/2;
     }
 
-    // Player 2 collision
+    // Player 2 / Bot collision
     if (
         ball.speedX > 0 &&
-        ball.x + ball.size / 2 >= player2.x &&
-        ball.x - ball.size / 2 <= player2.x + player2.width &&
+        ball.x+ball.size/2 >= player2.x &&
+        ball.x-ball.size/2 <= player2.x+player2.width &&
         ball.y >= player2.y &&
-        ball.y <= player2.y + player2.height
+        ball.y <= player2.y+player2.height
     ) {
-        ball.speedX = -Math.abs(ball.speedX) * 1.05;
+
+        ball.speedX = -Math.abs(ball.speedX)*1.05;
 
         let hit =
-            (ball.y - (player2.y + player2.height / 2)) /
-            (player2.height / 2);
+            (ball.y-(player2.y+player2.height/2)) /
+            (player2.height/2);
 
-        ball.speedY = hit * 6;
-        ball.x = player2.x - ball.size / 2;
+        ball.speedY = hit*6;
+
+        ball.x = player2.x-ball.size/2;
     }
 
-    // Player 2 scores
+    // Player 2 or Bot scores
     if (ball.x < 0) {
+
         score2++;
         updateScore();
 
         if (score2 >= WIN_SCORE) {
-            endGame("PLAYER 2");
+            endGame(gameMode === 1 ? "BOT" : "PLAYER 2");
         } else {
             resetBall(-1);
         }
@@ -362,6 +438,7 @@ function moveBall() {
 
     // Player 1 scores
     if (ball.x > W) {
+
         score1++;
         updateScore();
 
@@ -374,15 +451,20 @@ function moveBall() {
 }
 
 function endGame(name) {
+
     gameOver = true;
     counting = false;
     winner = name;
+    document.getElementById("message").textContent =
+        "🏆 " + winner + " WINS!";
 }
 
 function drawCountdown() {
+
     if (counting) {
-        let elapsed = (Date.now() - countdownStart) / 1000;
-        let number = Math.max(1, 5 - Math.floor(elapsed));
+
+        let elapsed = (Date.now()-countdownStart)/1000;
+        let number = Math.max(1,3-Math.floor(elapsed));
 
         ctx.fillStyle = "cyan";
         ctx.font = "bold 85px Arial";
@@ -390,7 +472,7 @@ function drawCountdown() {
         ctx.shadowColor = "cyan";
         ctx.shadowBlur = 25;
 
-        ctx.fillText(number, 400, 245);
+        ctx.fillText(number,400,245);
 
         ctx.shadowBlur = 0;
         ctx.textAlign = "left";
@@ -398,31 +480,32 @@ function drawCountdown() {
 }
 
 function drawGameOver() {
+
     ctx.fillStyle = "rgba(0,0,20,0.85)";
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0,0,W,H);
 
     ctx.textAlign = "center";
     ctx.shadowColor = "cyan";
     ctx.shadowBlur = 20;
     ctx.fillStyle = "cyan";
     ctx.font = "bold 45px Arial";
-    ctx.fillText(winner + " WINS!", 400, 200);
+
+    ctx.fillText(winner+" WINS!",400,200);
 
     ctx.shadowBlur = 0;
     ctx.fillStyle = "white";
     ctx.font = "24px Arial";
-    ctx.fillText(score1 + " : " + score2, 400, 250);
+
+    ctx.fillText(score1+" : "+score2,400,250);
 
     ctx.font = "18px Arial";
-    ctx.fillText(
-        "Press RESTART to play again!",
-        400, 300
-    );
+    ctx.fillText("Press RESTART to play again!",400,300);
 
     ctx.textAlign = "left";
 }
 
 function gameLoop() {
+
     drawBackground();
 
     if (!gameOver) {
@@ -446,9 +529,10 @@ function gameLoop() {
     animationId = requestAnimationFrame(gameLoop);
 }
 
-restartGame();
+drawBackground();
 
 </script>
 
 </body>
 </html>
+```
