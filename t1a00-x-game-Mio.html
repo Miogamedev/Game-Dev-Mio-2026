@@ -1,1 +1,527 @@
+**Filename: `t1a00-x-game-Mio.html`**
 
+```html
+<!DOCTYPE html>
+<html>
+<head>
+<title>t1a00-x-game-Mio.html</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #111;
+    font-family: Arial;
+    color: white;
+}
+
+#game {
+    position: fixed;
+    inset: 0;
+}
+
+#hud {
+    position: absolute;
+    top: 12px;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    pointer-events: none;
+    text-shadow: 0 2px 5px black;
+}
+
+#hud h1 {
+    margin: 5px;
+    color: #ff9d32;
+}
+
+#stats {
+    font-size: 19px;
+    font-weight: bold;
+}
+
+#message {
+    color: #ffe08a;
+    font-size: 18px;
+    margin-top: 8px;
+}
+
+#controls {
+    position: absolute;
+    bottom: 18px;
+    left: 0;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+button {
+    padding: 13px 20px;
+    border: 2px solid white;
+    border-radius: 10px;
+    background: #e87516;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:active {
+    background: #a74700;
+}
+
+#aim {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%,-50%);
+    font-size: 28px;
+    color: white;
+    text-shadow: 0 0 5px black;
+    pointer-events: none;
+}
+
+#help {
+    position: absolute;
+    bottom: 85px;
+    width: 100%;
+    text-align: center;
+    color: white;
+    text-shadow: 0 2px 4px black;
+    pointer-events: none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game"></div>
+
+<div id="hud">
+    <h1>🏀 MIO 3D BASKETBALL</h1>
+    <div id="stats">
+        Score: <span id="score">0</span> |
+        Shots: <span id="shots">0</span> |
+        Best: <span id="best">0</span>
+    </div>
+    <div id="message">Aim and shoot!</div>
+</div>
+
+<div id="aim">+</div>
+
+<div id="help">
+    A / D = Aim | W / S = Power | SPACE = Shoot
+</div>
+
+<div id="controls">
+    <button onclick="changeAim(-1)">◀ Aim</button>
+    <button onclick="changeAim(1)">Aim ▶</button>
+    <button onclick="changePower(-1)">Power -</button>
+    <button onclick="changePower(1)">Power +</button>
+    <button onclick="shoot()">SHOOT 🏀</button>
+    <button onclick="restart()">Restart</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+
+// SCENE
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87b8d8);
+scene.fog = new THREE.Fog(0x87b8d8, 25, 65);
+
+// CAMERA
+const camera = new THREE.PerspectiveCamera(
+    75,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    100
+);
+
+camera.position.set(0, 1.7, 6);
+
+// RENDERER
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputEncoding = THREE.sRGBEncoding;
+document.getElementById("game").appendChild(renderer.domElement);
+
+// LIGHTING
+scene.add(new THREE.HemisphereLight(0xffffff, 0x555566, 2));
+
+const sunlight = new THREE.DirectionalLight(0xffffff, 2);
+sunlight.position.set(-5, 12, 8);
+sunlight.castShadow = true;
+scene.add(sunlight);
+
+// MATERIALS
+const wood = new THREE.MeshStandardMaterial({color:0xb97839});
+const white = new THREE.MeshStandardMaterial({color:0xffffff});
+const black = new THREE.MeshStandardMaterial({color:0x222222});
+const orange = new THREE.MeshStandardMaterial({color:0xf47716});
+const metal = new THREE.MeshStandardMaterial({color:0x777777});
+
+// FLOOR
+const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(30, 45),
+    wood
+);
+
+floor.rotation.x = -Math.PI/2;
+floor.position.z = -12;
+floor.receiveShadow = true;
+scene.add(floor);
+
+// COURT LINES
+function line(x1,z1,x2,z2) {
+    const length = Math.sqrt(
+        (x2-x1)**2 + (z2-z1)**2
+    );
+
+    const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(length,0.025,0.05),
+        white
+    );
+
+    mesh.position.set((x1+x2)/2,0.025,(z1+z2)/2);
+    mesh.rotation.y = Math.atan2(z2-z1,x2-x1);
+    scene.add(mesh);
+}
+
+// Side lines
+line(-14,8,14,8);
+line(-14,-32,14,-32);
+line(-14,8,-14,-32);
+line(14,8,14,-32);
+
+// Free throw area
+line(-6,-8,6,-8);
+line(-6,-8,-6,-15);
+line(6,-8,6,-15);
+
+// CENTER CIRCLE
+const circle = new THREE.Mesh(
+    new THREE.TorusGeometry(3,0.035,8,60),
+    white
+);
+
+circle.rotation.x = Math.PI/2;
+circle.position.set(0,0.04,-14);
+scene.add(circle);
+
+// WALLS
+function box(x,y,z,sx,sy,sz,color) {
+    const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(sx,sy,sz),
+        new THREE.MeshStandardMaterial({color:color})
+    );
+
+    mesh.position.set(x,y,z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+    return mesh;
+}
+
+box(-15,3,-12,1,6,45,0x555c66);
+box(15,3,-12,1,6,45,0x555c66);
+box(0,6,-34,30,12,1,0x39434e);
+
+// BACKBOARD SUPPORT
+box(0,3.8,-9.5,0.25,5,0.25,0x555555);
+
+// BACKBOARD
+const board = new THREE.Mesh(
+    new THREE.BoxGeometry(3.5,2.2,0.18),
+    new THREE.MeshStandardMaterial({
+        color:0xffffff,
+        roughness:0.35
+    })
+);
+
+board.position.set(0,4.2,-9);
+board.castShadow = true;
+scene.add(board);
+
+// BACKBOARD SQUARE
+box(0,3.85,-8.88,1.2,0.8,0.04,0xff3333);
+
+// HOOP
+const rim = new THREE.Mesh(
+    new THREE.TorusGeometry(0.65,0.07,12,48),
+    orange
+);
+
+rim.position.set(0,3.05,-8);
+rim.rotation.x = Math.PI/2;
+rim.castShadow = true;
+scene.add(rim);
+
+// NET
+const net = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.55,0.38,0.8,16,1,true),
+    new THREE.MeshStandardMaterial({
+        color:0xffffff,
+        wireframe:true
+    })
+);
+
+net.position.set(0,2.65,-8);
+scene.add(net);
+
+// BALL
+const ball = new THREE.Mesh(
+    new THREE.SphereGeometry(0.25,32,32),
+    orange
+);
+
+ball.castShadow = true;
+scene.add(ball);
+
+// BALL LINES
+const ballLines = new THREE.Group();
+ball.add(ballLines);
+
+const blackLine = new THREE.MeshStandardMaterial({color:0x222222});
+
+function ballCurve(points) {
+    const curve = new THREE.CatmullRomCurve3(
+        points.map(p=>new THREE.Vector3(...p))
+    );
+
+    const mesh = new THREE.Mesh(
+        new THREE.TubeGeometry(curve,30,0.012,6,false),
+        blackLine
+    );
+
+    ballLines.add(mesh);
+}
+
+ballCurve([
+    [-0.24,0,0],
+    [-0.12,0.12,0.18],
+    [0,0.24,0]
+]);
+
+ballCurve([
+    [0,-0.24,0],
+    [0.12,-0.12,0.18],
+    [0.24,0,0]
+]);
+
+ballCurve([
+    [0,0,-0.24],
+    [0,0.15,0],
+    [0,0,0.24]
+]);
+
+// GAME VARIABLES
+let score = 0;
+let shots = 0;
+let best = Number(localStorage.getItem("basketBest") || 0);
+let aimX = 0;
+let power = 12.5;
+let ballMoving = false;
+let velocity = new THREE.Vector3();
+let ballTimer = 0;
+let shotScored = false;
+let shotChecked = false;
+let canShoot = true;
+
+document.getElementById("best").innerText = best;
+
+// PLACE BALL
+function resetBall() {
+    ball.position.set(0,1.5,5);
+    ballMoving = false;
+    velocity.set(0,0,0);
+    ball.rotation.set(0,0,0);
+    canShoot = true;
+}
+
+// AIM
+function changeAim(amount) {
+    if(ballMoving) return;
+
+    aimX += amount * 0.12;
+    aimX = Math.max(-1.8,Math.min(1.8,aimX));
+
+    updateMessage();
+}
+
+function changePower(amount) {
+    if(ballMoving) return;
+
+    power += amount * 0.5;
+    power = Math.max(10,Math.min(16,power));
+
+    updateMessage();
+}
+
+function updateMessage() {
+    document.getElementById("message").innerText =
+        "Aim: " + aimX.toFixed(1) +
+        " | Power: " + power.toFixed(1);
+}
+
+// SHOOT
+function shoot() {
+    if(!canShoot || ballMoving) return;
+
+    shots++;
+    document.getElementById("shots").innerText = shots;
+
+    const direction = new THREE.Vector3(
+        aimX * 0.075,
+        0.58,
+        -1
+    ).normalize();
+
+    velocity.copy(direction).multiplyScalar(power);
+
+    ballMoving = true;
+    ballTimer = 0;
+    shotScored = false;
+    shotChecked = false;
+    canShoot = false;
+
+    document.getElementById("message").innerText = "SHOOT!";
+}
+
+// COLLISION / SCORING
+function checkScore(oldZ,newZ) {
+    if(shotChecked) return;
+
+    if(oldZ > -8 && newZ <= -8) {
+        shotChecked = true;
+
+        const x = ball.position.x;
+        const y = ball.position.y;
+
+        if(Math.abs(x) < 0.48 && y > 2.75 && y < 3.5 && velocity.y < 0) {
+            score++;
+            shotScored = true;
+
+            document.getElementById("score").innerText = score;
+
+            if(score > best) {
+                best = score;
+                localStorage.setItem("basketBest",best);
+                document.getElementById("best").innerText = best;
+            }
+
+            document.getElementById("message").innerText = "🏀 SWISH! NICE SHOT!";
+        } else {
+            document.getElementById("message").innerText = "MISSED! TRY AGAIN!";
+        }
+    }
+}
+
+// UPDATE BALL
+function updateBall(delta) {
+    if(!ballMoving) return;
+
+    const oldZ = ball.position.z;
+
+    ballTimer += delta;
+
+    ball.position.addScaledVector(velocity,delta);
+
+    velocity.y -= 9.8 * delta;
+
+    ball.rotation.x += delta * 5;
+    ball.rotation.z += delta * 3;
+
+    checkScore(oldZ,ball.position.z);
+
+    if(ball.position.y < -1 || ballTimer > 4) {
+        ballMoving = false;
+
+        setTimeout(() => {
+            resetBall();
+
+            if(!shotScored) {
+                document.getElementById("message").innerText =
+                    "Try again! Aim and shoot.";
+            } else {
+                document.getElementById("message").innerText =
+                    "Great shot! Shoot again!";
+            }
+        },500);
+    }
+}
+
+// RESTART
+function restart() {
+    score = 0;
+    shots = 0;
+    aimX = 0;
+    power = 12.5;
+
+    document.getElementById("score").innerText = 0;
+    document.getElementById("shots").innerText = 0;
+
+    resetBall();
+    updateMessage();
+}
+
+// KEYBOARD
+document.addEventListener("keydown",function(e) {
+    if(e.key === "a" || e.key === "ArrowLeft") changeAim(-1);
+    if(e.key === "d" || e.key === "ArrowRight") changeAim(1);
+    if(e.key === "w" || e.key === "ArrowUp") changePower(1);
+    if(e.key === "s" || e.key === "ArrowDown") changePower(-1);
+
+    if(e.code === "Space") {
+        e.preventDefault();
+        shoot();
+    }
+});
+
+// CAMERA LOOK
+function updateCamera() {
+    camera.lookAt(aimX * 1.5,3.0,-8);
+}
+
+// ANIMATION
+let lastTime = 0;
+
+function animate(time) {
+    requestAnimationFrame(animate);
+
+    const delta = Math.min((time-lastTime)/1000,0.04);
+    lastTime = time;
+
+    updateBall(delta);
+    updateCamera();
+
+    renderer.render(scene,camera);
+}
+
+// RESIZE
+window.addEventListener("resize",function() {
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+// START
+resetBall();
+updateMessage();
+animate(0);
+
+</script>
+</body>
+</html>
+```
