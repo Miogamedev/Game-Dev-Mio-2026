@@ -1,1 +1,1556 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE ABANDONED - Template 3 - Mio</title>
+
+<style>
+*{box-sizing:border-box}
+
+html,body{
+ margin:0;
+ width:100%;
+ height:100%;
+ overflow:hidden;
+ background:#050505;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+
+#game{
+ display:block;
+ width:100vw;
+ height:100vh;
+}
+
+#hud{
+ position:fixed;
+ top:12px;
+ left:12px;
+ z-index:5;
+ padding:11px 14px;
+ background:#000d;
+ border:1px solid #a22;
+ border-radius:9px;
+ line-height:1.65;
+ font-size:14px;
+ min-width:185px;
+}
+
+#mission{
+ position:fixed;
+ top:12px;
+ right:12px;
+ z-index:5;
+ padding:12px 15px;
+ background:#000d;
+ border:1px solid #a22;
+ border-radius:9px;
+ line-height:1.55;
+ max-width:280px;
+ font-size:14px;
+}
+
+#crosshair{
+ position:fixed;
+ left:50%;
+ top:50%;
+ transform:translate(-50%,-50%);
+ z-index:4;
+ color:white;
+ font-size:25px;
+ text-shadow:0 0 8px red;
+ pointer-events:none;
+}
+
+#message{
+ position:fixed;
+ bottom:82px;
+ left:0;
+ width:100%;
+ text-align:center;
+ color:#ff6666;
+ font-weight:bold;
+ text-shadow:0 0 9px red;
+ z-index:5;
+ pointer-events:none;
+ padding:0 12px;
+}
+
+.screen{
+ position:fixed;
+ inset:0;
+ z-index:10;
+ background:radial-gradient(#171313f5,#020202fa);
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ padding:22px;
+}
+
+.screen h1{
+ color:#ff3333;
+ text-shadow:0 0 15px red;
+ margin:0 0 12px;
+}
+
+.screen p{
+ line-height:1.6;
+ max-width:650px;
+}
+
+button{
+ background:#790b0b;
+ color:white;
+ border:2px solid #f33;
+ border-radius:8px;
+ padding:12px 21px;
+ margin:6px;
+ font-size:15px;
+ cursor:pointer;
+}
+
+button:hover{background:#c11}
+
+#endScreen{display:none}
+
+#loadError{
+ display:none;
+ color:#ffaaaa;
+ max-width:650px;
+ overflow-wrap:anywhere;
+}
+
+#mobileControls{
+ position:fixed;
+ bottom:7px;
+ left:0;
+ width:100%;
+ display:flex;
+ justify-content:space-between;
+ align-items:end;
+ padding:8px;
+ z-index:6;
+ pointer-events:none;
+}
+
+#mobileControls button{
+ pointer-events:auto;
+ padding:12px 15px;
+ margin:3px;
+ opacity:.82;
+}
+
+#interactHint{
+ position:fixed;
+ bottom:48px;
+ left:0;
+ width:100%;
+ text-align:center;
+ color:#ffe08a;
+ z-index:5;
+ font-size:13px;
+ pointer-events:none;
+}
+
+@media(max-width:700px){
+ #hud{
+  font-size:12px;
+  min-width:150px;
+  padding:8px;
+ }
+ #mission{
+  font-size:11px;
+  max-width:165px;
+  padding:8px;
+ }
+ #message{bottom:105px}
+}
+</style>
+</head>
+
+<body>
+
+<div id="hud">
+ ❤️ Health: <span id="health">100</span><br>
+ 🗝️ Exit keys: <span id="keys">0</span>/3<br>
+ 🔋 Fuse parts: <span id="fuses">0</span>/3<br>
+ 👾 Creatures: <span id="monsters">5</span><br>
+ ⚡ Pulse: <span id="energy">READY</span><br>
+ 🩹 Medkits: <span id="medkits">0</span>/3<br>
+ 📻 Radio: <span id="radioStatus">OFFLINE</span>
+</div>
+
+<div id="mission">
+ <b>MISSION</b><br>
+ <span id="missionText">
+ Find 3 keys and 3 fuses, restore power, then activate the emergency radio.
+ </span>
+</div>
+
+<div id="crosshair">+</div>
+
+<div id="message">
+ Explore the hospital. Find the supplies.
+</div>
+
+<div id="interactHint">
+ Press E near the generator or exit panel
+</div>
+
+<div id="startScreen" class="screen">
+
+ <h1>🏥 THE ABANDONED - TEMPLATE 3</h1>
+
+ <p>
+ You wake up inside an abandoned hospital.
+ The power is out, the emergency exit is locked,
+ and strange creatures are wandering the halls.
+ </p>
+
+ <p>
+ <b>OBJECTIVES</b><br>
+ Find 3 exit keys and 3 generator fuses.
+ Restore power in the basement, activate the
+ emergency radio at reception, and escape through
+ the main exit. Look for health kits in the extra rooms.
+ </p>
+
+ <p>
+ <b>CONTROLS</b><br>
+ WASD = Move · Mouse = Look · SHIFT = Run<br>
+ Click / SPACE = Energy pulse · E = Interact · ESC = Release mouse<br>
+ Find health kits to restore health.
+ </p>
+
+ <p id="loadingText">Loading the 3D hospital...</p>
+
+ <button id="startButton" disabled>LOADING...</button>
+
+ <p id="loadError"></p>
+
+</div>
+
+<div id="endScreen" class="screen">
+ <h1 id="endTitle">GAME OVER</h1>
+ <p id="endText"></p>
+ <button onclick="location.reload()">PLAY AGAIN</button>
+</div>
+
+<div id="mobileControls">
+ <div>
+  <button onclick="moveMobile('forward')">▲</button><br>
+  <button onclick="moveMobile('left')">◀</button>
+  <button onclick="moveMobile('back')">▼</button>
+  <button onclick="moveMobile('right')">▶</button>
+ </div>
+
+ <div>
+  <button onclick="shoot()">⚡ PULSE</button>
+  <button onclick="interact()">E / USE</button>
+ </div>
+</div>
+
+<canvas id="game"></canvas>
+
+<script>
+
+(function loadThree(){
+
+ const sources=[
+  "https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js",
+  "https://unpkg.com/three@0.128.0/build/three.min.js"
+ ];
+
+ let index=0;
+
+ function tryNext(){
+
+  if(index>=sources.length){
+
+   document.getElementById("loadingText").textContent=
+   "The 3D library could not be downloaded.";
+
+   document.getElementById("startButton").style.display="none";
+
+   document.getElementById("loadError").style.display="block";
+
+   document.getElementById("loadError").textContent=
+   "Check your internet connection and refresh the GitHub Pages page. The game needs the Three.js library to load.";
+
+   return;
+  }
+
+  const script=document.createElement("script");
+  script.src=sources[index++];
+
+  script.onload=()=>{
+   if(window.THREE)initGame();
+   else tryNext();
+  };
+
+  script.onerror=tryNext;
+
+  document.head.appendChild(script);
+ }
+
+ tryNext();
+
+})();
+
+let scene,camera,renderer,raycaster,clock;
+
+let started=false;
+let gameOver=false;
+let health=100;
+let keysFound=0;
+let fusesFound=0;
+let powerOn=false;
+
+let monsters=[];
+let keys=[];
+let fuses=[];
+let medkits=[];
+let held={};
+let lastPulse=0;
+let worldWalls=[];
+
+let generator,exitPanel,exitDoor,radioStation;
+let radioOn=false;
+
+const canvas=document.getElementById("game");
+
+const $=id=>document.getElementById(id);
+
+function initGame(){
+
+ try{
+
+  scene=new THREE.Scene();
+
+  scene.background=new THREE.Color(0x080808);
+
+  scene.fog=new THREE.Fog(0x080808,10,66);
+
+  camera=new THREE.PerspectiveCamera(
+   75,
+   innerWidth/innerHeight,
+   .1,
+   150
+  );
+
+  camera.position.set(0,1.7,31);
+
+  renderer=new THREE.WebGLRenderer({
+   canvas,
+   antialias:true
+  });
+
+  renderer.setSize(innerWidth,innerHeight);
+
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+
+  renderer.shadowMap.enabled=true;
+
+  raycaster=new THREE.Raycaster();
+
+  clock=new THREE.Clock();
+
+  scene.add(
+   new THREE.HemisphereLight(
+    0x777788,
+    0x151010,
+    .48
+   )
+  );
+
+  scene.add(
+   new THREE.AmbientLight(0x454545,.32)
+  );
+
+  const flashlight=new THREE.SpotLight(
+   0xffefcf,
+   3.5,
+   34,
+   Math.PI/5,
+   .5,
+   1
+  );
+
+  flashlight.position.set(0,0,0);
+  flashlight.target.position.set(0,0,-1);
+
+  camera.add(flashlight);
+  camera.add(flashlight.target);
+  scene.add(camera);
+
+  buildHospital();
+
+  makeKey(15,18);
+  makeKey(-15,6);
+  makeKey(15,-18);
+
+  makeFuse(15,18);
+  makeFuse(-15,-6);
+  makeFuse(15,-30);
+
+  makeMedkit(-15,18);
+  makeMedkit(15,-6);
+  makeMedkit(-15,-30);
+
+  makeMonster(15,18);
+  makeMonster(-15,6);
+  makeMonster(15,-6);
+  makeMonster(-15,-18);
+  makeMonster(15,-30);
+
+  makeBlaster();
+
+  $("loadingText").textContent="The hospital is ready.";
+
+  $("startButton").disabled=false;
+  $("startButton").textContent="START GAME";
+
+  $("startButton").onclick=()=>{
+   try{
+    startGame();
+   }catch(error){
+    $("loadingText").textContent="Could not start the game.";
+    $("loadError").style.display="block";
+    $("loadError").textContent=error.message;
+   }
+  };
+
+  animate();
+
+ }catch(error){
+
+  $("loadingText").textContent="The 3D game could not start.";
+
+  $("loadError").style.display="block";
+
+  $("loadError").textContent=
+  error.message+" — Try refreshing or using a browser with WebGL enabled.";
+
+ }
+
+}
+
+function box(x,y,z,w,h,d,color,solid=false){
+
+ const mesh=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),
+  new THREE.MeshStandardMaterial({
+   color,
+   roughness:.96
+  })
+ );
+
+ mesh.position.set(x,y,z);
+
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+
+ scene.add(mesh);
+
+ if(solid){
+  worldWalls.push({
+   x,z,
+   hw:w/2,
+   hd:d/2
+  });
+ }
+
+ return mesh;
+
+}
+
+function wall(x,z,w,d,h=8,color=0x353535){
+ return box(x,h/2,z,w,h,d,color,true);
+}
+
+function sign(text,x,y,z,color="#eeeeee",width=5){
+
+ const c=document.createElement("canvas");
+
+ c.width=512;
+ c.height=128;
+
+ const ctx=c.getContext("2d");
+
+ ctx.fillStyle="#101010";
+ ctx.fillRect(0,0,512,128);
+
+ ctx.fillStyle=color;
+ ctx.font="bold 60px Arial";
+ ctx.textAlign="center";
+
+ ctx.fillText(text,256,84);
+
+ const tex=new THREE.CanvasTexture(c);
+
+ const m=new THREE.Mesh(
+  new THREE.PlaneGeometry(width,1.25),
+  new THREE.MeshBasicMaterial({map:tex})
+ );
+
+ m.position.set(x,y,z);
+
+ scene.add(m);
+
+ return m;
+
+}
+
+function pointLight(
+ x,y,z,
+ color=0x9b9bb0,
+ intensity=.8,
+ range=16
+){
+
+ const l=new THREE.PointLight(
+  color,
+  intensity,
+  range
+ );
+
+ l.position.set(x,y,z);
+
+ l.userData.flicker=true;
+ l.userData.baseIntensity=intensity;
+
+ scene.add(l);
+
+ const bulb=new THREE.Mesh(
+  new THREE.SphereGeometry(.13,8,8),
+  new THREE.MeshBasicMaterial({color})
+ );
+
+ bulb.position.set(x,4.65,z);
+
+ scene.add(bulb);
+
+}
+
+function buildHospital(){
+
+ // Large hospital floor and high ceiling.
+
+ box(0,-.25,0,78,.5,78,0x292929);
+
+ box(0,8.4,0,78,.4,78,0x111111);
+
+ wall(0,-39,78,1,8.5);
+ wall(0,39,78,1,8.5);
+
+ wall(-39,0,1,78,8.5);
+ wall(39,0,1,78,8.5);
+
+ // TALL MAZE WALLS.
+ // Each cross-wall has one opening.
+ // Openings alternate sides to make a zig-zag maze.
+
+ const H=8.1;
+ const C=0x34383b;
+
+ // First barrier: opening on the right.
+ wall(-16,24,40,.8,H,C);
+ wall(31,24,10,.8,H,C);
+
+ // Second barrier: opening on the left.
+ wall(-31,12,10,.8,H,C);
+ wall(16,12,40,.8,H,C);
+
+ // Third barrier: opening on the right.
+ wall(-16,0,40,.8,H,C);
+ wall(31,0,10,.8,H,C);
+
+ // Fourth barrier: opening on the left.
+ wall(-31,-12,10,.8,H,C);
+ wall(16,-12,40,.8,H,C);
+
+ // Fifth barrier: opening on the right.
+ // This leads toward the basement.
+ wall(-16,-24,40,.8,H,C);
+ wall(31,-24,10,.8,H,C);
+
+ // Extra short walls make more hospital corridors.
+
+ wall(-28,18,.8,8,H,0x414447);
+ wall(25,6,.8,8,H,0x414447);
+
+ wall(-25,-6,.8,8,H,0x414447);
+ wall(28,-18,.8,8,H,0x414447);
+
+ wall(0,30,18,.8,H,0x414447);
+ wall(0,-30,18,.8,H,0x414447);
+
+ // Hospital signs.
+
+ sign("EMERGENCY WARD",0,6.9,30,"#ffaaaa",7);
+ sign("WARD A",25,6.9,18,"#dddddd",4);
+ sign("INTENSIVE CARE",-25,6.9,6,"#b9e8ff",5);
+ sign("PATIENT ROOMS",25,6.9,-6,"#b9e8ff",5);
+ sign("RECORDS",-25,6.9,-18,"#dddddd",4);
+ sign("BASEMENT",0,6.9,-34,"#ffcc66",4);
+
+ // Hospital beds and cabinets.
+
+ bed(-31,17);
+ bed(31,5);
+ bed(-31,-7);
+ bed(31,-19);
+
+ cabinet(-22,17,0x48413a);
+ cabinet(22,5,0x48413a);
+ cabinet(-22,-7,0x48413a);
+ cabinet(22,-19,0x48413a);
+
+ box(-34,.9,2,2,1.8,3,0x46515a);
+ box(34,.9,-10,2,1.8,3,0x46515a);
+
+ box(-33,1.4,-22,3,.18,1,0x777777);
+ box(33,1.4,14,3,.18,1,0x777777);
+
+ // Reception and emergency radio.
+
+ box(-2,.65,33,6,1.3,1.4,0x51463c);
+ box(3,.45,29,2,.9,1.2,0x454545);
+
+ radioStation=new THREE.Group();
+
+ const radioBody=new THREE.Mesh(
+  new THREE.BoxGeometry(1.5,1.1,.8),
+  new THREE.MeshStandardMaterial({
+   color:0x343a40,
+   metalness:.35,
+   roughness:.7
+  })
+ );
+
+ radioBody.position.y=1.1;
+
+ radioStation.add(radioBody);
+
+ const radioScreen=new THREE.Mesh(
+  new THREE.BoxGeometry(.8,.35,.08),
+  new THREE.MeshStandardMaterial({
+   color:0x102020,
+   emissive:0x003322
+  })
+ );
+
+ radioScreen.position.set(0,1.35,.44);
+
+ radioStation.add(radioScreen);
+
+ const antenna=new THREE.Mesh(
+  new THREE.CylinderGeometry(.025,.025,1.2,8),
+  new THREE.MeshStandardMaterial({
+   color:0xaaaaaa,
+   metalness:.7
+  })
+ );
+
+ antenna.position.set(.48,2.15,0);
+ antenna.rotation.z=-.18;
+
+ radioStation.add(antenna);
+
+ radioStation.position.set(-3,0,31);
+
+ scene.add(radioStation);
+
+ sign("EMERGENCY RADIO",-3,4.2,29,"#77ffbb",5);
+
+ // Generator in the basement.
+
+ generator=new THREE.Group();
+
+ const base=new THREE.Mesh(
+  new THREE.BoxGeometry(3,2.5,2),
+  new THREE.MeshStandardMaterial({
+   color:0x34383b,
+   metalness:.45,
+   roughness:.7
+  })
+ );
+
+ base.position.y=1.25;
+ generator.add(base);
+
+ const panel=new THREE.Mesh(
+  new THREE.BoxGeometry(1.3,.8,.12),
+  new THREE.MeshStandardMaterial({
+   color:0x151515,
+   emissive:0x441100
+  })
+ );
+
+ panel.position.set(0,1.5,1.06);
+
+ generator.add(panel);
+
+ generator.position.set(0,0,-34.5);
+
+ scene.add(generator);
+
+ sign("GENERATOR",0,4.2,-33.3,"#ffbb55",4);
+
+ // Main exit.
+
+ exitDoor=box(0,2.5,38.3,8,5,.5,0x551111);
+
+ sign("MAIN EXIT",0,4.5,37.6,"#ff3333",6);
+
+ exitPanel=box(5,1.5,36.8,.6,1.8,.3,0x551111);
+
+ sign("POWER LOCK",5,3.6,36.4,"#ff5555",3.5);
+
+ // Dim lights above the corridors.
+
+ for(let z=-32;z<=32;z+=10){
+  pointLight(0,7.7,z,0x888899,.7,20);
+ }
+
+ pointLight(-30,7.5,17,0x777788,.4,13);
+ pointLight(30,7.5,5,0x777788,.4,13);
+
+ pointLight(-30,7.5,-7,0x777788,.4,13);
+ pointLight(30,7.5,-19,0x777788,.4,13);
+
+ pointLight(-35,5,0,0x991111,.5,10);
+ pointLight(35,5,0,0x991111,.5,10);
+
+}
+
+function bed(x,z){
+
+ box(x,.55,z,3.5,.5,6,0x55585a);
+
+ box(x,1,z-1.8,3.3,.35,2.1,0x999999);
+
+ box(x,1,z+1.8,3.3,.25,1.6,0x454545);
+
+ box(x-1.6,.8,z,.18,1.2,6,0x777777);
+
+ box(x+1.6,.8,z,.18,1.2,6,0x777777);
+
+}
+
+function cabinet(x,z,color){
+
+ box(x,.8,z,2,1.6,1.4,color);
+
+ box(x,.8,z+.73,.08,1.2,.08,0xaaaaaa);
+
+}
+
+function makeKey(x,z){
+
+ const g=new THREE.Group();
+
+ const mat=new THREE.MeshStandardMaterial({
+  color:0xffd52a,
+  emissive:0x775500
+ });
+
+ const ring=new THREE.Mesh(
+  new THREE.TorusGeometry(.3,.08,8,20),
+  mat
+ );
+
+ const stem=new THREE.Mesh(
+  new THREE.BoxGeometry(.7,.1,.1),
+  mat
+ );
+
+ stem.position.x=.42;
+
+ g.add(ring,stem);
+
+ g.position.set(x,.9,z);
+
+ scene.add(g);
+
+ keys.push(g);
+
+}
+
+function makeFuse(x,z){
+
+ const g=new THREE.Group();
+
+ const body=new THREE.Mesh(
+  new THREE.CylinderGeometry(.18,.18,.8,12),
+  new THREE.MeshStandardMaterial({
+   color:0x66ddff,
+   emissive:0x115577
+  })
+ );
+
+ body.rotation.z=Math.PI/2;
+
+ g.add(body);
+
+ const endMat=new THREE.MeshStandardMaterial({
+  color:0xcccccc,
+  metalness:.7
+ });
+
+ for(const side of [-.42,.42]){
+
+  const cap=new THREE.Mesh(
+   new THREE.CylinderGeometry(.22,.22,.12,12),
+   endMat
+  );
+
+  cap.rotation.z=Math.PI/2;
+  cap.position.x=side;
+
+  g.add(cap);
+
+ }
+
+ g.position.set(x,.85,z);
+
+ scene.add(g);
+
+ fuses.push(g);
+
+}
+
+function makeMedkit(x,z){
+
+ const g=new THREE.Group();
+
+ const caseMesh=new THREE.Mesh(
+  new THREE.BoxGeometry(.9,.45,.65),
+  new THREE.MeshStandardMaterial({
+   color:0xe8e8e8,
+   emissive:0x222222
+  })
+ );
+
+ const crossV=new THREE.Mesh(
+  new THREE.BoxGeometry(.16,.48,.05),
+  new THREE.MeshBasicMaterial({color:0xdd2222})
+ );
+
+ const crossH=new THREE.Mesh(
+  new THREE.BoxGeometry(.48,.16,.05),
+  new THREE.MeshBasicMaterial({color:0xdd2222})
+ );
+
+ crossV.position.set(0,.02,.35);
+ crossH.position.set(0,.02,.35);
+
+ g.add(caseMesh,crossV,crossH);
+
+ g.position.set(x,.75,z);
+
+ scene.add(g);
+
+ medkits.push(g);
+
+}
+
+function makeMonster(x,z){
+
+ const g=new THREE.Group();
+
+ const skin=new THREE.MeshStandardMaterial({
+  color:0x426044,
+  roughness:1
+ });
+
+ const body=new THREE.Mesh(
+  new THREE.SphereGeometry(.52,14,12),
+  skin
+ );
+
+ body.scale.set(.8,1.35,.65);
+ body.position.y=1;
+
+ const head=new THREE.Mesh(
+  new THREE.SphereGeometry(.4,14,12),
+  new THREE.MeshStandardMaterial({color:0x58734d})
+ );
+
+ head.position.y=2.05;
+
+ const eyeMat=new THREE.MeshBasicMaterial({color:0xff2222});
+
+ const e1=new THREE.Mesh(
+  new THREE.SphereGeometry(.07,8,8),
+  eyeMat
+ );
+
+ const e2=e1.clone();
+
+ e1.position.set(-.15,2.12,.34);
+ e2.position.set(.15,2.12,.34);
+
+ g.add(body,head,e1,e2);
+
+ g.position.set(x,0,z);
+
+ g.userData.health=3;
+ g.userData.alive=true;
+ g.userData.lastAttack=0;
+ g.userData.alert=false;
+ g.userData.patrolIndex=0;
+
+ g.userData.patrol=[
+  {x:x+5,z:z},
+  {x:x+5,z:z+5},
+  {x:x,z:z+5},
+  {x:x-4,z:z}
+ ];
+
+ g.traverse(p=>{
+  if(p.isMesh)p.userData.monster=g;
+ });
+
+ scene.add(g);
+
+ monsters.push(g);
+
+}
+
+function makeBlaster(){
+
+ const blaster=new THREE.Mesh(
+  new THREE.BoxGeometry(.22,.18,.55),
+  new THREE.MeshStandardMaterial({
+   color:0x222633,
+   emissive:0x0033aa
+  })
+ );
+
+ blaster.position.set(.42,-.36,-.7);
+
+ camera.add(blaster);
+
+}
+
+function startGame(){
+
+ if(!renderer||gameOver||started)return;
+
+ started=true;
+
+ $("startScreen").style.display="none";
+
+ showMessage("Find 3 keys and 3 fuse parts. Explore every wing.");
+
+ // Click the game view to enable mouse look.
+
+ try{
+  if(canvas.requestPointerLock)canvas.requestPointerLock();
+ }catch(error){}
+
+}
+
+canvas.addEventListener("click",()=>{
+
+ if(started&&document.pointerLockElement!==canvas){
+
+  try{
+   if(canvas.requestPointerLock)canvas.requestPointerLock();
+  }catch(error){}
+
+ }
+
+});
+
+document.addEventListener("keydown",e=>{
+
+ held[e.code]=true;
+
+ if(e.code==="Space"){
+  e.preventDefault();
+  shoot();
+ }
+
+ if(e.code==="KeyE")interact();
+
+});
+
+document.addEventListener("keyup",e=>{
+ held[e.code]=false;
+});
+
+document.addEventListener("mousemove",e=>{
+
+ if(!started||document.pointerLockElement!==canvas)return;
+
+ camera.rotation.order="YXZ";
+
+ camera.rotation.y-=e.movementX*.002;
+
+ camera.rotation.x=Math.max(
+  -1.2,
+  Math.min(1.2,camera.rotation.x-e.movementY*.002)
+ );
+
+});
+
+document.addEventListener("mousedown",e=>{
+
+ if(e.button===0&&started)shoot();
+
+});
+
+function showMessage(t){
+ $("message").textContent=t;
+}
+
+function updateMission(){
+
+ $("keys").textContent=keysFound;
+ $("fuses").textContent=fusesFound;
+
+ $("missionText").textContent=powerOn?
+  (keysFound>=3?
+   "Power restored! Use the main exit panel.":
+   "Power restored! Find the remaining exit keys."):
+  "Find 3 keys and 3 fuses, restore power, then activate the emergency radio. Then activate the basement generator.";
+
+}
+
+function shoot(){
+
+ if(!started||gameOver||Date.now()-lastPulse<450)return;
+
+ lastPulse=Date.now();
+
+ $("energy").textContent="CHARGING";
+
+ monsters.forEach(m=>{
+  if(m.userData.alive&&camera.position.distanceTo(m.position)<28){
+   m.userData.alert=true;
+  }
+ });
+
+ setTimeout(()=>{
+  $("energy").textContent="READY";
+ },450);
+
+ raycaster.setFromCamera(
+  new THREE.Vector2(0,0),
+  camera
+ );
+
+ const hits=raycaster.intersectObjects(
+  monsters.filter(m=>m.userData.alive),
+  true
+ );
+
+ if(hits.length&&hits[0].distance<25){
+
+  const m=hits[0].object.userData.monster;
+
+  if(m&&m.userData.alive){
+
+   m.userData.health--;
+
+   if(m.userData.health<=0){
+
+    m.userData.alive=false;
+
+    scene.remove(m);
+
+    $("monsters").textContent=
+    monsters.filter(v=>v.userData.alive).length;
+
+    showMessage("Creature stunned and cleared from the hallway!");
+
+   }else{
+
+    showMessage("Pulse hit! Keep moving!");
+
+   }
+
+  }
+
+ }else{
+
+  showMessage("Pulse missed.");
+
+ }
+
+}
+
+function tryMove(dx,dz){
+
+ const nx=camera.position.x+dx;
+ const nz=camera.position.z+dz;
+ const r=.42;
+
+ if(Math.abs(nx)<38-r&&Math.abs(nz)<38-r){
+
+  let blocked=false;
+
+  for(const w of worldWalls){
+
+   if(
+    Math.abs(nx-w.x)<w.hw+r&&
+    Math.abs(nz-w.z)<w.hd+r
+   ){
+    blocked=true;
+    break;
+   }
+
+  }
+
+  if(!blocked){
+   camera.position.x=nx;
+   camera.position.z=nz;
+  }
+
+ }
+
+}
+
+function moveMobile(dir){
+
+ if(!started||gameOver)return;
+
+ const f=new THREE.Vector3();
+
+ camera.getWorldDirection(f);
+
+ f.y=0;
+ f.normalize();
+
+ const r=new THREE.Vector3().crossVectors(
+  f,
+  new THREE.Vector3(0,1,0)
+ ).normalize();
+
+ const d=1.8;
+
+ if(dir==="forward")tryMove(f.x*d,f.z*d);
+ if(dir==="back")tryMove(-f.x*d,-f.z*d);
+ if(dir==="left")tryMove(-r.x*d,-r.z*d);
+ if(dir==="right")tryMove(r.x*d,r.z*d);
+
+}
+
+function updatePlayer(dt){
+
+ const speed=
+  (held.ShiftLeft||held.ShiftRight)?8.5:4.8;
+
+ const f=new THREE.Vector3();
+
+ camera.getWorldDirection(f);
+
+ f.y=0;
+ f.normalize();
+
+ const r=new THREE.Vector3().crossVectors(
+  f,
+  new THREE.Vector3(0,1,0)
+ ).normalize();
+
+ let dx=0;
+ let dz=0;
+
+ if(held.KeyW||held.ArrowUp){
+  dx+=f.x;
+  dz+=f.z;
+ }
+
+ if(held.KeyS||held.ArrowDown){
+  dx-=f.x;
+  dz-=f.z;
+ }
+
+ if(held.KeyA||held.ArrowLeft){
+  dx-=r.x;
+  dz-=r.z;
+ }
+
+ if(held.KeyD||held.ArrowRight){
+  dx+=r.x;
+  dz+=r.z;
+ }
+
+ const len=Math.hypot(dx,dz);
+
+ if(len>0){
+
+  dx=dx/len*speed*dt;
+  dz=dz/len*speed*dt;
+
+  tryMove(dx,0);
+  tryMove(0,dz);
+
+ }
+
+}
+
+function updateMonsters(dt){
+
+ monsters.forEach(m=>{
+
+  if(!m.userData.alive)return;
+
+  const dx=camera.position.x-m.position.x;
+  const dz=camera.position.z-m.position.z;
+
+  const dist=Math.hypot(dx,dz);
+
+  // Creatures notice the player nearby.
+
+  if(dist<19)m.userData.alert=true;
+
+  if(dist>29)m.userData.alert=false;
+
+  let tx,tz,speed;
+
+  if(m.userData.alert){
+
+   tx=camera.position.x;
+   tz=camera.position.z;
+
+   speed=dist<12?2.15:1.65;
+
+  }else{
+
+   const target=m.userData.patrol[m.userData.patrolIndex];
+
+   tx=target.x;
+   tz=target.z;
+
+   speed=.72;
+
+   if(
+    Math.hypot(
+     tx-m.position.x,
+     tz-m.position.z
+    )<1.1
+   ){
+
+    m.userData.patrolIndex=
+    (m.userData.patrolIndex+1)%m.userData.patrol.length;
+
+   }
+
+  }
+
+  const vx=tx-m.position.x;
+  const vz=tz-m.position.z;
+
+  const len=Math.hypot(vx,vz);
+
+  if(len>.2){
+
+   m.position.x+=vx/len*speed*dt;
+   m.position.z+=vz/len*speed*dt;
+
+   m.rotation.y=Math.atan2(vx,vz);
+
+  }
+
+  if(dist<1.7&&Date.now()-m.userData.lastAttack>1250){
+
+   m.userData.lastAttack=Date.now();
+
+   health=Math.max(0,health-8);
+
+   $("health").textContent=health;
+
+   showMessage("A creature reached you! Move away!");
+
+   if(health<=0)endGame(false);
+
+  }
+
+ });
+
+}
+
+function updatePickups(){
+
+ keys.forEach(k=>{
+
+  if(!k.visible)return;
+
+  k.rotation.y+=.035;
+
+  if(camera.position.distanceTo(k.position)<2){
+
+   k.visible=false;
+
+   keysFound++;
+
+   updateMission();
+
+   showMessage("Exit key collected! ("+keysFound+"/3)");
+
+  }
+
+ });
+
+ fuses.forEach(f=>{
+
+  if(!f.visible)return;
+
+  f.rotation.y+=.025;
+
+  if(camera.position.distanceTo(f.position)<2){
+
+   f.visible=false;
+
+   fusesFound++;
+
+   updateMission();
+
+   showMessage("Generator fuse collected! ("+fusesFound+"/3)");
+
+  }
+
+ });
+
+ medkits.forEach(k=>{
+
+  if(!k.visible)return;
+
+  k.rotation.y+=.012;
+
+  if(camera.position.distanceTo(k.position)<2){
+
+   k.visible=false;
+
+   health=Math.min(100,health+35);
+
+   $("health").textContent=health;
+
+   $("medkits").textContent=
+   medkits.filter(v=>!v.visible).length;
+
+   showMessage("Health kit collected! Health restored.");
+
+  }
+
+ });
+
+}
+
+function interact(){
+
+ if(!started||gameOver)return;
+
+ const p=camera.position;
+
+ if(
+  Math.hypot(
+   p.x-generator.position.x,
+   p.z-generator.position.z
+  )<5
+ ){
+
+  if(fusesFound===3&&!powerOn){
+
+   powerOn=true;
+
+   generator.children[1].material.emissive.setHex(0x00aa33);
+
+   pointLight(0,2,-34,0x33ff77,2.2,22);
+
+   updateMission();
+
+   showMessage("GENERATOR ONLINE! The main exit panel has power.");
+
+  }else if(powerOn){
+
+   showMessage("The generator is already running.");
+
+  }else{
+
+   showMessage(
+    "The generator needs 3 fuse parts. You have "+
+    fusesFound+"/3."
+   );
+
+  }
+
+  return;
+
+ }
+
+ if(
+  Math.hypot(
+   p.x-radioStation.position.x,
+   p.z-radioStation.position.z
+  )<4
+ ){
+
+  if(!powerOn){
+
+   showMessage("The emergency radio needs power. Start the basement generator first.");
+
+  }else if(!radioOn){
+
+   radioOn=true;
+
+   radioStation.children[1].material.emissive.setHex(0x00aa55);
+
+   updateMission();
+
+   showMessage("Emergency radio online! Rescue signal sent. Find the exit keys!");
+
+  }else{
+
+   showMessage("The rescue signal is active. Get to the main exit!");
+
+  }
+
+  return;
+
+ }
+
+ if(Math.hypot(p.x-5,p.z-36.8)<4){
+
+  if(keysFound===3&&powerOn&&radioOn){
+
+   endGame(true);
+
+  }else if(!powerOn){
+
+   showMessage("The exit panel has no power. Start the basement generator.");
+
+  }else if(!radioOn){
+
+   showMessage("Activate the emergency radio at reception first.");
+
+  }else{
+
+   showMessage("The exit is locked. Find all 3 keys.");
+
+  }
+
+  return;
+
+ }
+
+ showMessage("Nothing nearby to use. Look for the generator in the basement.");
+
+}
+
+function checkExit(){
+
+ const p=camera.position;
+
+ if(
+  Math.hypot(
+   p.x-generator.position.x,
+   p.z-generator.position.z
+  )<5
+ ){
+
+  $("interactHint").textContent=
+  "Press E to activate the generator";
+
+ }else if(
+  Math.hypot(
+   p.x-radioStation.position.x,
+   p.z-radioStation.position.z
+  )<4
+ ){
+
+  $("interactHint").textContent=
+  "Press E to activate the emergency radio";
+
+ }else if(
+  Math.hypot(p.x-5,p.z-36.8)<4
+ ){
+
+  $("interactHint").textContent=
+  "Press E to unlock the main exit";
+
+ }else{
+
+  $("interactHint").textContent=
+  "Explore the hospital and collect the items";
+
+ }
+
+}
+
+function endGame(won){
+
+ if(gameOver)return;
+
+ gameOver=true;
+ started=false;
+
+ document.exitPointerLock?.();
+
+ $("endScreen").style.display="flex";
+
+ $("endTitle").textContent=
+ won?"YOU ESCAPED!":"GAME OVER";
+
+ $("endText").textContent=won?
+ "You restored power, sent the rescue signal, found all 3 keys and escaped THE ABANDONED!":
+ "The creatures caught you in the abandoned hospital. Try again and explore carefully.";
+
+}
+
+function animate(){
+
+ requestAnimationFrame(animate);
+
+ const dt=Math.min(clock.getDelta(),.05);
+
+ if(started&&!gameOver){
+
+  updatePlayer(dt);
+  updateMonsters(dt);
+  updatePickups();
+  checkExit();
+
+ }
+
+ // Flickering hospital lights.
+
+ scene.traverse(obj=>{
+
+  if(obj.isPointLight&&obj.userData.flicker){
+
+   obj.intensity=
+   obj.userData.baseIntensity*(.82+Math.random()*.28);
+
+  }
+
+ });
+
+ renderer.render(scene,camera);
+
+}
+
+addEventListener("resize",()=>{
+
+ if(!camera||!renderer)return;
+
+ camera.aspect=innerWidth/innerHeight;
+
+ camera.updateProjectionMatrix();
+
+ renderer.setSize(innerWidth,innerHeight);
+
+});
+
+</script>
+</body>
+</html>
+
